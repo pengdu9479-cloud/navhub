@@ -71,7 +71,7 @@ export function WeatherWidget({ onOpenSettings }: WeatherWidgetProps) {
 
   const { current, daily, location } = weather;
   const today = daily[0];
-  const place = location.region && location.region !== location.name ? `${location.name} · ${location.region}` : location.name;
+  const place = location.name;
 
   return (
     <article className="widget weather-widget">

@@ -2242,8 +2242,7 @@ a {
 
 .widget-eyebrow {
   font-size: 10.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--faint);
 }
 
@@ -2504,4 +2503,20 @@ a {
   .weather-days {
     gap: 12px;
   }
+}
+
+/* 深色壁纸 + 浅色主题时，页面级文字改为浅色 */
+:root[data-theme='light'][data-wallpaper-tone='dark'] .page-head h1,
+:root[data-theme='light'][data-wallpaper-tone='dark'] .page-head p,
+:root[data-theme='light'][data-wallpaper-tone='dark'] .section-head h2,
+:root[data-theme='light'][data-wallpaper-tone='dark'] .section-head span,
+:root[data-theme='light'][data-wallpaper-tone='dark'] .inline-empty {
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme='light'][data-wallpaper-tone='dark'] .page-head p,
+:root[data-theme='light'][data-wallpaper-tone='dark'] .section-head h2,
+:root[data-theme='light'][data-wallpaper-tone='dark'] .section-head span {
+  color: rgba(255, 255, 255, 0.78);
 }

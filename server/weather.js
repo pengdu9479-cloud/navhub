@@ -71,13 +71,24 @@ export async function detectLocation() {
     if (!response.ok) return null;
     const data = await response.json();
     if (!data || data.success === false || typeof data.latitude !== 'number') return null;
-    return {
+    const detected = {
       name: data.city || data.region || '当前位置',
       region: data.region || '',
       country: data.country || '',
       latitude: data.latitude,
       longitude: data.longitude,
     };
+    if (data.city) {
+      try {
+        const localized = await geocodeCity(data.city);
+        detected.name = localized.name || detected.name;
+        detected.region = localized.region || detected.region;
+        detected.country = localized.country || detected.country;
+      } catch {
+        /* 保留英文城市名 */
+      }
+    }
+    return detected;
   } catch {
     return null;
   }

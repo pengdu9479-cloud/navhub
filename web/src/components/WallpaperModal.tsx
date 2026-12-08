@@ -95,7 +95,7 @@ export function WallpaperModal({ current, onClose, onApply, onUpload }: Wallpape
             onClick={() => void apply({ type: 'preset', value: preset.id })}
             disabled={busy}
           >
-            <span className="wallpaper-thumb" style={{ backgroundImage: preset.css }} />
+            <span className="wallpaper-thumb" style={{ backgroundImage: preset.thumb }} />
             <span className="wallpaper-name">{preset.name}</span>
             {isSelected('preset', preset.id) ? <IconCheck size={15} className="wallpaper-check" /> : null}
           </button>
