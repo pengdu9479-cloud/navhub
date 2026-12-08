@@ -9,6 +9,7 @@ interface BookmarkModalProps {
   bookmark: Bookmark | null;
   folders: Folder[];
   defaultFolderId: number | null;
+  defaultFavorite?: boolean;
   onClose: () => void;
   onSaved: () => Promise<void> | void;
 }
@@ -32,7 +33,14 @@ function flattenFolders(folders: Folder[]): Array<{ folder: Folder; depth: numbe
   return out;
 }
 
-export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onSaved }: BookmarkModalProps) {
+export function BookmarkModal({
+  bookmark,
+  folders,
+  defaultFolderId,
+  defaultFavorite = false,
+  onClose,
+  onSaved,
+}: BookmarkModalProps) {
   const toast = useToast();
   const [title, setTitle] = useState(bookmark?.title ?? '');
   const [url, setUrl] = useState(bookmark?.url ?? '');
@@ -40,7 +48,7 @@ export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onS
   const [folderId, setFolderId] = useState<number | null>(bookmark?.folderId ?? defaultFolderId ?? null);
   const [tags, setTags] = useState(bookmark?.tags ?? '');
   const [description, setDescription] = useState(bookmark?.description ?? '');
-  const [favorite, setFavorite] = useState(Boolean(bookmark?.favorite));
+  const [favorite, setFavorite] = useState(Boolean(bookmark?.favorite ?? defaultFavorite));
   const [pinned, setPinned] = useState(Boolean(bookmark?.pinned));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -164,13 +172,13 @@ export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onS
         </div>
 
         <label className="field">
-          <span>备注</span>
+          <span>备注 / 摘要</span>
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="可选，一句话说明这个网站"
-            rows={2}
-            maxLength={1000}
+            placeholder="可选，写一段摘要或备注，收藏页会显示在这里"
+            rows={3}
+            maxLength={4000}
           />
         </label>
 

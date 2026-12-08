@@ -20,6 +20,7 @@ import { Manage } from './components/Manage';
 import { Backup } from './components/Backup';
 import { Settings } from './components/Settings';
 import { BookmarkModal } from './components/BookmarkModal';
+import { FavoritesView } from './components/FavoritesView';
 import { FolderModal } from './components/FolderModal';
 import { WallpaperLayer } from './components/WallpaperLayer';
 import { WallpaperModal } from './components/WallpaperModal';
@@ -48,6 +49,7 @@ type BootState = 'loading' | 'ready' | 'error';
 interface BookmarkModalState {
   bookmark: Bookmark | null;
   folderId: number | null;
+  favorite?: boolean;
 }
 
 interface FolderModalState {
@@ -391,6 +393,20 @@ function AppInner() {
           />
         ) : null}
 
+        {view === 'favorites' ? (
+          <FavoritesView
+            data={headerData}
+            activeMode={activeMode}
+            onOpen={openBookmark}
+            onEdit={(bookmark) => setBookmarkModal({ bookmark, folderId: bookmark.folderId })}
+            onDelete={(bookmark) => void deleteBookmark(bookmark)}
+            onToggleFavorite={(bookmark) => void toggleFavorite(bookmark)}
+            onTogglePin={(bookmark) => void togglePin(bookmark)}
+            onAdd={() => setBookmarkModal({ bookmark: null, folderId: null, favorite: true })}
+            onGoHome={() => nav('home')}
+          />
+        ) : null}
+
         {view === 'manage' ? (
           <Manage
             data={headerData}
@@ -429,6 +445,7 @@ function AppInner() {
           bookmark={bookmarkModal.bookmark}
           folders={headerData.folders}
           defaultFolderId={bookmarkModal.folderId}
+          defaultFavorite={bookmarkModal.favorite}
           onClose={() => setBookmarkModal(null)}
           onSaved={refresh}
         />

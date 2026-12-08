@@ -160,7 +160,7 @@ router.post('/bookmarks', (req, res) => {
   const folderId = toId(body.folderId);
   if (folderId != null && !folderExists(folderId)) throw badRequest('文件夹不存在');
 
-  const description = cleanText(body.description, { max: 1000, field: '描述' });
+  const description = cleanText(body.description, { max: 4000, field: '描述' });
   const tags = cleanTags(body.tags);
   const icon = cleanIcon(body.icon);
   const wanUrl = body.wanUrl ? normalizeUrl(body.wanUrl) : '';
@@ -200,7 +200,7 @@ router.patch('/bookmarks/:id', (req, res) => {
   const folderId = has('folderId') ? toId(body.folderId) : existing.folderId;
   if (folderId != null && !folderExists(folderId)) throw badRequest('文件夹不存在');
   const description = has('description')
-    ? cleanText(body.description, { max: 1000, field: '描述' })
+    ? cleanText(body.description, { max: 4000, field: '描述' })
     : existing.description;
   const tags = has('tags') ? cleanTags(body.tags) : existing.tags;
   const icon = has('icon') ? cleanIcon(body.icon) : existing.icon;

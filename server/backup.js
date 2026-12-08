@@ -273,7 +273,7 @@ export function importBookmarks({ format, content, mode = 'merge' }) {
 
       const title = String(item.title ?? '').trim().slice(0, 300) || titleFromUrl(url);
       const tags = String(item.tags ?? '').trim().slice(0, 200);
-      const description = String(item.description ?? '').trim().slice(0, 1000);
+      const description = String(item.description ?? '').trim().slice(0, 4000);
       const icon = String(item.icon ?? '').trim().slice(0, 20000);
       let wanUrl = '';
       if (item.wanUrl) {

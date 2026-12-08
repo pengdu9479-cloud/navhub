@@ -7,12 +7,13 @@ import {
   IconLogout,
   IconMoon,
   IconSettings,
+  IconStar,
   IconSun,
 } from '../icons';
 import { classNames } from '../util';
 import type { Stats } from '../types';
 
-export type View = 'home' | 'manage' | 'backup' | 'settings';
+export type View = 'home' | 'favorites' | 'manage' | 'backup' | 'settings';
 
 interface NavItem {
   key: View;
@@ -23,6 +24,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { key: 'home', label: '导航', hint: '常用网页', icon: IconHome },
+  { key: 'favorites', label: '收藏', hint: '网页收藏', icon: IconStar },
   { key: 'manage', label: '书签', hint: '分组管理', icon: IconBookmark },
   { key: 'backup', label: '备份', hint: '导入导出', icon: IconArchive },
   { key: 'settings', label: '设置', hint: '站点与安全', icon: IconSettings },
