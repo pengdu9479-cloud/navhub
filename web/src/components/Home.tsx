@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { AppData, Bookmark, Folder } from '../types';
+import type { AppData, Bookmark, Folder, NetMode } from '../types';
+import type { ResolvedMode } from '../net';
+import { urlFor } from '../net';
 import { hostOf, tagsOf, classNames } from '../util';
 import { SiteIcon } from './SiteIcon';
 import {
@@ -20,6 +22,9 @@ interface HomeProps {
   onDelete: (bookmark: Bookmark) => void;
   onAdd: (folderId: number | null) => void;
   onGoBackup: () => void;
+  netMode: NetMode;
+  activeMode: ResolvedMode;
+  onNetModeChange: (mode: NetMode) => void;
 }
 
 function buildFolderOrder(folders: Folder[]): Array<{ folder: Folder; depth: number }> {
@@ -45,7 +50,17 @@ function buildFolderOrder(folders: Folder[]): Array<{ folder: Folder; depth: num
   return out;
 }
 
-export function Home({ data, onOpen, onEdit, onDelete, onAdd, onGoBackup }: HomeProps) {
+export function Home({
+  data,
+  onOpen,
+  onEdit,
+  onDelete,
+  onAdd,
+  onGoBackup,
+  netMode,
+  activeMode,
+  onNetModeChange,
+}: HomeProps) {
   const [query, setQuery] = useState('');
   const [folderId, setFolderId] = useState<number | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -106,6 +121,7 @@ export function Home({ data, onOpen, onEdit, onDelete, onAdd, onGoBackup }: Home
   const sectionTitle = folderId === -1 ? '未分类' : activeFolder?.name ?? '全部书签';
 
   const showPinnedSection = !searching && pinned.length > 0;
+  const hasWanUrl = data.bookmarks.some((bookmark) => Boolean(bookmark.wanUrl));
 
   return (
     <div className="page home-page">
@@ -145,6 +161,31 @@ export function Home({ data, onOpen, onEdit, onDelete, onAdd, onGoBackup }: Home
             <kbd className="search-hint">/</kbd>
           )}
         </div>
+
+        {hasWanUrl ? (
+          <div className="net-switch" role="group" aria-label="访问方式">
+            <span>访问</span>
+            {([
+              ['auto', '自动'],
+              ['lan', '内网'],
+              ['wan', '外网'],
+            ] as const).map(([value, label]) => (
+              <button
+                type="button"
+                key={value}
+                className={classNames('net-switch-btn', netMode === value && 'is-active')}
+                onClick={() => onNetModeChange(value)}
+                title={
+                  value === 'auto'
+                    ? `自动识别（当前${activeMode === 'lan' ? '内网' : '外网'}）`
+                    : `固定使用${label}地址`
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       <div className="chips" role="group" aria-label="按分组筛选">
@@ -221,6 +262,7 @@ export function Home({ data, onOpen, onEdit, onDelete, onAdd, onGoBackup }: Home
                     onOpen={onOpen}
                     onEdit={onEdit}
                     onDelete={onDelete}
+                    activeMode={activeMode}
                   />
                 ))}
               </div>
@@ -247,6 +289,7 @@ export function Home({ data, onOpen, onEdit, onDelete, onAdd, onGoBackup }: Home
                     onOpen={onOpen}
                     onEdit={onEdit}
                     onDelete={onDelete}
+                    activeMode={activeMode}
                   />
                 ))}
               </div>
@@ -260,13 +303,15 @@ export function Home({ data, onOpen, onEdit, onDelete, onAdd, onGoBackup }: Home
 
 interface CardProps {
   bookmark: Bookmark;
+  activeMode: ResolvedMode;
   onOpen: (bookmark: Bookmark) => void;
   onEdit: (bookmark: Bookmark) => void;
   onDelete: (bookmark: Bookmark) => void;
 }
 
-function BookmarkCard({ bookmark, onOpen, onEdit, onDelete }: CardProps) {
+function BookmarkCard({ bookmark, activeMode, onOpen, onEdit, onDelete }: CardProps) {
   const tags = tagsOf(bookmark.tags).slice(0, 2);
+  const target = urlFor(bookmark, activeMode);
 
   return (
     <article
@@ -292,8 +337,8 @@ function BookmarkCard({ bookmark, onOpen, onEdit, onDelete }: CardProps) {
           ) : null}
           {bookmark.title}
         </div>
-        <div className="card-host" title={bookmark.url}>
-          {hostOf(bookmark.url)}
+        <div className="card-host" title={target}>
+          {hostOf(target)}
         </div>
         {tags.length > 0 ? (
           <div className="card-tags">

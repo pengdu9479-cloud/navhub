@@ -408,8 +408,48 @@ a {
 
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin-bottom: 14px;
+}
+
+.net-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+
+.net-switch > span {
+  padding: 0 7px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.net-switch-btn {
+  padding: 5px 9px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.net-switch-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.net-switch-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
 .search-box {
@@ -2018,6 +2058,11 @@ a {
 
   .search-box {
     max-width: none;
+    flex: 1 0 100%;
+  }
+
+  .net-switch {
+    margin-left: 0;
   }
 
   .search-hint {

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { AppData, Bookmark, Folder } from '../types';
+import type { ResolvedMode } from '../net';
+import { urlFor } from '../net';
 import { classNames, formatRelative, hostOf, tagsOf } from '../util';
 import { SiteIcon } from './SiteIcon';
 import { IconFolderPlus, IconPencil, IconPin, IconPlus, IconSearch, IconTrash } from '../icons';
@@ -13,6 +15,7 @@ interface ManageProps {
   onEditFolder: (folder: Folder) => void;
   onDeleteFolder: (folder: Folder) => void;
   onTogglePin: (bookmark: Bookmark) => void;
+  activeMode: ResolvedMode;
 }
 
 type Selection = 'all' | 'none' | number;
@@ -26,6 +29,7 @@ export function Manage({
   onEditFolder,
   onDeleteFolder,
   onTogglePin,
+  activeMode,
 }: ManageProps) {
   const [selection, setSelection] = useState<Selection>('all');
   const [query, setQuery] = useState('');
@@ -204,6 +208,7 @@ export function Manage({
                 <tbody>
                   {rows.map((bookmark) => {
                     const folder = bookmark.folderId != null ? folderMap.get(bookmark.folderId) : null;
+                    const target = urlFor(bookmark, activeMode);
                     return (
                       <tr key={bookmark.id}>
                         <td>
@@ -212,7 +217,7 @@ export function Manage({
                             <div className="cell-text">
                               <a
                                 className="cell-title"
-                                href={bookmark.url}
+                                href={target}
                                 target="_blank"
                                 rel="noreferrer noopener"
                                 title={bookmark.title}
@@ -220,7 +225,7 @@ export function Manage({
                                 {bookmark.pinned ? <IconPin size={12} className="cell-pin" /> : null}
                                 {bookmark.title}
                               </a>
-                              <span className="cell-host">{hostOf(bookmark.url)}</span>
+                              <span className="cell-host">{hostOf(target)}</span>
                             </div>
                           </div>
                         </td>

@@ -36,6 +36,7 @@ export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onS
   const toast = useToast();
   const [title, setTitle] = useState(bookmark?.title ?? '');
   const [url, setUrl] = useState(bookmark?.url ?? '');
+  const [wanUrl, setWanUrl] = useState(bookmark?.wanUrl ?? '');
   const [folderId, setFolderId] = useState<number | null>(bookmark?.folderId ?? defaultFolderId ?? null);
   const [tags, setTags] = useState(bookmark?.tags ?? '');
   const [description, setDescription] = useState(bookmark?.description ?? '');
@@ -57,6 +58,7 @@ export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onS
     const input: BookmarkInput = {
       title: title.trim(),
       url: url.trim(),
+      wanUrl: wanUrl.trim(),
       folderId,
       description: description.trim(),
       tags: tags.trim(),
@@ -99,7 +101,7 @@ export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onS
     >
       <form id="bookmark-form" className="form-stack" onSubmit={handleSubmit}>
         <label className="field">
-          <span>网址</span>
+          <span>网址（内网 / 默认）</span>
           <input
             value={url}
             onChange={(event) => setUrl(event.target.value)}
@@ -108,6 +110,18 @@ export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onS
             spellCheck={false}
             autoComplete="off"
           />
+        </label>
+
+        <label className="field">
+          <span>外网地址（可选）</span>
+          <input
+            value={wanUrl}
+            onChange={(event) => setWanUrl(event.target.value)}
+            placeholder="https://nas.example.com:5667/music/"
+            spellCheck={false}
+            autoComplete="off"
+          />
+          <small className="field-hint">填写后，外网访问导航坞时自动使用这个地址；留空则始终使用上面的网址。</small>
         </label>
 
         <label className="field">

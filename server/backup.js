@@ -20,7 +20,7 @@ export function dumpState() {
       .all(),
     bookmarks: db
       .prepare(
-        `SELECT id, folder_id AS folderId, title, url, description, tags, icon,
+        `SELECT id, folder_id AS folderId, title, url, description, tags, icon, wan_url AS wanUrl,
                 pinned, sort, clicks, last_opened_at AS lastOpenedAt,
                 created_at AS createdAt, updated_at AS updatedAt
            FROM bookmarks ORDER BY pinned DESC, sort, id`,
@@ -158,6 +158,7 @@ function parseImportPayload(format, content) {
       icon: String(bookmark.icon ?? ''),
       description: String(bookmark.description ?? ''),
       tags: String(bookmark.tags ?? ''),
+      wanUrl: String(bookmark.wanUrl ?? ''),
       pinned: Number(bookmark.pinned) ? 1 : 0,
       createdAt: bookmark.createdAt ?? null,
     }));
@@ -180,6 +181,7 @@ function parseImportPayload(format, content) {
       icon: String(item.icon ?? ''),
       description: String(item.description ?? ''),
       tags: String(item.tags ?? ''),
+      wanUrl: String(item.wanUrl ?? ''),
       pinned: Number(item.pinned) ? 1 : 0,
     };
   });
@@ -234,8 +236,8 @@ export function importBookmarks({ format, content, mode = 'merge' }) {
     );
     const folderCache = new Map();
     const insert = db.prepare(
-      `INSERT INTO bookmarks(title, url, folder_id, description, tags, icon, pinned, sort)
-       VALUES(?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO bookmarks(title, url, folder_id, description, tags, icon, wan_url, pinned, sort)
+       VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
 
     let added = 0;
@@ -271,8 +273,16 @@ export function importBookmarks({ format, content, mode = 'merge' }) {
       const tags = String(item.tags ?? '').trim().slice(0, 200);
       const description = String(item.description ?? '').trim().slice(0, 1000);
       const icon = String(item.icon ?? '').trim().slice(0, 20000);
+      let wanUrl = '';
+      if (item.wanUrl) {
+        try {
+          wanUrl = normalizeUrl(item.wanUrl);
+        } catch {
+          wanUrl = '';
+        }
+      }
 
-      insert.run(title, url, parentId, description, tags, icon, Number(item.pinned) ? 1 : 0, sort++);
+      insert.run(title, url, parentId, description, tags, icon, wanUrl, Number(item.pinned) ? 1 : 0, sort++);
       added += 1;
     }
 
@@ -332,9 +342,9 @@ export function restoreSnapshot(id) {
     }
 
     const insertBookmark = db.prepare(
-      `INSERT INTO bookmarks(id, title, url, folder_id, description, tags, icon, pinned, sort,
+      `INSERT INTO bookmarks(id, title, url, folder_id, description, tags, icon, wan_url, pinned, sort,
                              clicks, last_opened_at, created_at, updated_at)
-       VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     for (const bookmark of data.bookmarks) {
       const created =
@@ -347,6 +357,7 @@ export function restoreSnapshot(id) {
         String(bookmark.description ?? ''),
         String(bookmark.tags ?? ''),
         String(bookmark.icon ?? ''),
+        String(bookmark.wanUrl ?? ''),
         Number(bookmark.pinned) ? 1 : 0,
         Number(bookmark.sort ?? 0),
         Number(bookmark.clicks ?? 0),

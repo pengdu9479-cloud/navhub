@@ -82,6 +82,15 @@ function migrate(database) {
       PRAGMA user_version = 1;
     `);
   }
+
+  const current = database.prepare('PRAGMA user_version').get().user_version;
+  if (current < 2) {
+    const columns = database.prepare('PRAGMA table_info(bookmarks)').all();
+    if (!columns.some((column) => column.name === 'wan_url')) {
+      database.exec("ALTER TABLE bookmarks ADD COLUMN wan_url TEXT NOT NULL DEFAULT ''");
+    }
+    database.exec('PRAGMA user_version = 2');
+  }
 }
 
 export function getSetting(key, fallback = null) {

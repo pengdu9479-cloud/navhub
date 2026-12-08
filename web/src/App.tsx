@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from './api';
-import type { AppData, Bookmark, Folder, Status, ThemeMode } from './types';
+import type { AppData, Bookmark, Folder, NetMode, Status, ThemeMode } from './types';
+import { resolveMode, urlFor } from './net';
 import { ConfirmProvider, useConfirm } from './components/Confirm';
 import { ToastProvider, useToast } from './components/Toast';
 import { Layout, type View } from './components/Layout';
@@ -52,6 +53,10 @@ function AppInner() {
   const [data, setData] = useState<AppData | null>(null);
   const [view, setView] = useState<View>('home');
   const [theme, setTheme] = useState<ThemeMode>(initialTheme);
+  const [netMode, setNetMode] = useState<NetMode>(() => {
+    const stored = localStorage.getItem('navhub-net-mode');
+    return stored === 'lan' || stored === 'wan' || stored === 'auto' ? stored : 'auto';
+  });
   const [systemDark, setSystemDark] = useState(
     () => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false,
   );
@@ -85,6 +90,10 @@ function AppInner() {
   useEffect(() => {
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('navhub-net-mode', netMode);
+  }, [netMode]);
 
   useEffect(() => {
     const title = data?.siteTitle ?? status?.siteTitle ?? '导航坞';
@@ -139,8 +148,10 @@ function AppInner() {
     setBoot('ready');
   }, []);
 
+  const activeMode = resolveMode(netMode);
+
   const openBookmark = useCallback((bookmark: Bookmark) => {
-    window.open(bookmark.url, '_blank', 'noopener,noreferrer');
+    window.open(urlFor(bookmark, activeMode), '_blank', 'noopener,noreferrer');
     void api.visitBookmark(bookmark.id).catch(() => {});
     setData((previous) => {
       if (!previous) return previous;
@@ -154,7 +165,7 @@ function AppInner() {
         ),
       };
     });
-  }, []);
+  }, [activeMode]);
 
   const deleteBookmark = useCallback(
     async (bookmark: Bookmark) => {
@@ -310,6 +321,9 @@ function AppInner() {
             onDelete={(bookmark) => void deleteBookmark(bookmark)}
             onAdd={(folderId) => setBookmarkModal({ bookmark: null, folderId })}
             onGoBackup={() => nav('backup')}
+            netMode={netMode}
+            activeMode={activeMode}
+            onNetModeChange={setNetMode}
           />
         ) : null}
 
@@ -323,6 +337,7 @@ function AppInner() {
             onEditFolder={(folder) => setFolderModal({ folder, parentId: folder.parentId })}
             onDeleteFolder={(folder) => void deleteFolder(folder)}
             onTogglePin={(bookmark) => void togglePin(bookmark)}
+            activeMode={activeMode}
           />
         ) : null}
 

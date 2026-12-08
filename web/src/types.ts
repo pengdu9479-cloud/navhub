@@ -11,6 +11,7 @@ export interface Bookmark {
   folderId: number | null;
   title: string;
   url: string;
+  wanUrl: string;
   description: string;
   tags: string;
   icon: string;
@@ -73,6 +74,7 @@ export interface ImportResult {
 export interface BookmarkInput {
   title: string;
   url: string;
+  wanUrl: string;
   folderId: number | null;
   description: string;
   tags: string;
@@ -80,3 +82,4 @@ export interface BookmarkInput {
 }
 
 export type ThemeMode = 'light' | 'dark' | 'system';
+export type NetMode = 'auto' | 'lan' | 'wan';
