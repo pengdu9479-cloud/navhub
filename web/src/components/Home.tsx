@@ -14,6 +14,7 @@ import {
   IconPin,
   IconPlus,
   IconSearch,
+  IconStar,
   IconTrash,
   IconUpload,
   IconX,
@@ -26,6 +27,7 @@ interface HomeProps {
   onDelete: (bookmark: Bookmark) => void;
   onAdd: (folderId: number | null) => void;
   onGoBackup: () => void;
+  onToggleFavorite: (bookmark: Bookmark) => void;
   netMode: NetMode;
   activeMode: ResolvedMode;
   onNetModeChange: (mode: NetMode) => void;
@@ -64,6 +66,7 @@ export function Home({
   onDelete,
   onAdd,
   onGoBackup,
+  onToggleFavorite,
   netMode,
   activeMode,
   onNetModeChange,
@@ -73,6 +76,7 @@ export function Home({
 }: HomeProps) {
   const [query, setQuery] = useState('');
   const [folderId, setFolderId] = useState<number | null>(null);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const orderedFolders = useMemo(() => buildFolderOrder(data.folders), [data.folders]);
@@ -110,6 +114,7 @@ export function Home({
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase();
     return data.bookmarks.filter((bookmark) => {
+      if (favoritesOnly && !bookmark.favorite) return false;
       if (folderId === -1) {
         if (bookmark.folderId != null) return false;
       } else if (folderId != null && bookmark.folderId !== folderId) {
@@ -119,7 +124,7 @@ export function Home({
       const haystack = `${bookmark.title} ${bookmark.url} ${bookmark.tags} ${bookmark.description}`.toLowerCase();
       return haystack.includes(keyword);
     });
-  }, [data.bookmarks, folderId, query]);
+  }, [data.bookmarks, favoritesOnly, folderId, query]);
 
   const pinned = filtered.filter((bookmark) => bookmark.pinned);
   const regular = filtered.filter((bookmark) => !bookmark.pinned);
@@ -132,6 +137,7 @@ export function Home({
 
   const showPinnedSection = !searching && pinned.length > 0;
   const hasWanUrl = data.bookmarks.some((bookmark) => Boolean(bookmark.wanUrl));
+  const favoriteCount = data.bookmarks.filter((bookmark) => bookmark.favorite).length;
 
   return (
     <div className="page home-page">
@@ -214,18 +220,36 @@ export function Home({
       <div className="chips" role="group" aria-label="按分组筛选">
         <button
           type="button"
-          className={classNames('chip', folderId === null && 'is-active')}
-          onClick={() => setFolderId(null)}
+          className={classNames('chip', folderId === null && !favoritesOnly && 'is-active')}
+          onClick={() => {
+            setFolderId(null);
+            setFavoritesOnly(false);
+          }}
         >
           全部
           <span className="chip-count">{data.bookmarks.length}</span>
+        </button>
+        <button
+          type="button"
+          className={classNames('chip chip-favorite', favoritesOnly && 'is-active')}
+          onClick={() => {
+            setFolderId(null);
+            setFavoritesOnly(true);
+          }}
+        >
+          <IconStar size={12} filled={favoritesOnly} />
+          收藏
+          <span className="chip-count">{favoriteCount}</span>
         </button>
         {orderedFolders.map(({ folder, depth }) => (
           <button
             type="button"
             key={folder.id}
             className={classNames('chip', folderId === folder.id && 'is-active')}
-            onClick={() => setFolderId(folder.id)}
+            onClick={() => {
+              setFolderId(folder.id);
+              setFavoritesOnly(false);
+            }}
             style={{ marginLeft: depth > 0 ? 6 : 0 }}
           >
             {folder.name}
@@ -236,7 +260,10 @@ export function Home({
           <button
             type="button"
             className={classNames('chip', folderId === -1 && 'is-active')}
-            onClick={() => setFolderId(-1)}
+            onClick={() => {
+              setFolderId(-1);
+              setFavoritesOnly(false);
+            }}
           >
             未分类
             <span className="chip-count">{unfiled}</span>
@@ -249,13 +276,27 @@ export function Home({
           <div className="empty-mark">
             <IconPin size={26} />
           </div>
-          <h2>{searching ? '没有找到匹配的书签' : '这里还空着'}</h2>
+          <h2>{searching ? '没有找到匹配的书签' : favoritesOnly ? '还没有收藏的书签' : '这里还空着'}</h2>
           <p>
             {searching
               ? '换个关键词试试，或者清空搜索查看全部书签。'
-              : '添加常用网站，或者把浏览器里导出的书签文件直接导入进来。'}
+              : favoritesOnly
+                ? '在书签上点星标，或者编辑书签时打开「星标收藏」，就会出现在这里。'
+                : '添加常用网站，或者把浏览器里导出的书签文件直接导入进来。'}
           </p>
           <div className="empty-actions">
+            {favoritesOnly ? (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  setFavoritesOnly(false);
+                  setFolderId(null);
+                }}
+              >
+                查看全部书签
+              </button>
+            ) : null}
             <button type="button" className="btn btn-primary" onClick={() => onAdd(folderId != null && folderId > 0 ? folderId : null)}>
               <IconPlus size={17} />
               添加书签
@@ -285,6 +326,7 @@ export function Home({
                     onOpen={onOpen}
                     onEdit={onEdit}
                     onDelete={onDelete}
+                    onToggleFavorite={onToggleFavorite}
                     activeMode={activeMode}
                   />
                 ))}
@@ -295,7 +337,7 @@ export function Home({
           <section className="bookmark-section">
             <div className="section-head">
               <h2>
-                {searching ? '搜索结果' : showPinnedSection ? '其他书签' : sectionTitle}
+                {searching ? '搜索结果' : favoritesOnly ? '收藏' : showPinnedSection ? '其他书签' : sectionTitle}
               </h2>
               <span>{regular.length} 个</span>
             </div>
@@ -312,6 +354,7 @@ export function Home({
                     onOpen={onOpen}
                     onEdit={onEdit}
                     onDelete={onDelete}
+                    onToggleFavorite={onToggleFavorite}
                     activeMode={activeMode}
                   />
                 ))}
@@ -330,9 +373,10 @@ interface CardProps {
   onOpen: (bookmark: Bookmark) => void;
   onEdit: (bookmark: Bookmark) => void;
   onDelete: (bookmark: Bookmark) => void;
+  onToggleFavorite: (bookmark: Bookmark) => void;
 }
 
-function BookmarkCard({ bookmark, activeMode, onOpen, onEdit, onDelete }: CardProps) {
+function BookmarkCard({ bookmark, activeMode, onOpen, onEdit, onDelete, onToggleFavorite }: CardProps) {
   const tags = tagsOf(bookmark.tags).slice(0, 2);
   const target = urlFor(bookmark, activeMode);
 
@@ -353,6 +397,11 @@ function BookmarkCard({ bookmark, activeMode, onOpen, onEdit, onDelete }: CardPr
       <SiteIcon bookmark={bookmark} size={40} />
       <div className="card-text">
         <div className="card-title" title={bookmark.title}>
+          {bookmark.favorite ? (
+            <span className="card-star" title="已收藏">
+              <IconStar size={12} filled />
+            </span>
+          ) : null}
           {bookmark.pinned ? (
             <span className="card-pin" title="已置顶">
               <IconPin size={12} />
@@ -374,6 +423,18 @@ function BookmarkCard({ bookmark, activeMode, onOpen, onEdit, onDelete }: CardPr
         ) : null}
       </div>
       <div className="card-actions">
+        <button
+          type="button"
+          className={classNames('icon-btn', Boolean(bookmark.favorite) && 'is-starred')}
+          title={bookmark.favorite ? '取消收藏' : '收藏'}
+          aria-label={bookmark.favorite ? '取消收藏' : '收藏'}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleFavorite(bookmark);
+          }}
+        >
+          <IconStar size={15} filled={Boolean(bookmark.favorite)} />
+        </button>
         <button
           type="button"
           className="icon-btn"

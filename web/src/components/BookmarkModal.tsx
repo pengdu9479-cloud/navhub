@@ -40,6 +40,7 @@ export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onS
   const [folderId, setFolderId] = useState<number | null>(bookmark?.folderId ?? defaultFolderId ?? null);
   const [tags, setTags] = useState(bookmark?.tags ?? '');
   const [description, setDescription] = useState(bookmark?.description ?? '');
+  const [favorite, setFavorite] = useState(Boolean(bookmark?.favorite));
   const [pinned, setPinned] = useState(Boolean(bookmark?.pinned));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -62,6 +63,7 @@ export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onS
       folderId,
       description: description.trim(),
       tags: tags.trim(),
+      favorite,
       pinned,
     };
 
@@ -170,6 +172,22 @@ export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onS
             rows={2}
             maxLength={1000}
           />
+        </label>
+
+        <label className="switch-row">
+          <span>
+            <strong>星标收藏</strong>
+            <small>收进「收藏」，首页和书签管理都可以快速筛选</small>
+          </span>
+          <span className={`switch ${favorite ? 'is-on' : ''}`}>
+            <input
+              type="checkbox"
+              checked={favorite}
+              onChange={(event) => setFavorite(event.target.checked)}
+              aria-label="星标收藏"
+            />
+            <span className="switch-knob" />
+          </span>
         </label>
 
         <label className="switch-row">

@@ -170,6 +170,7 @@ test('NavHub API 端到端流程', async (t) => {
         wanUrl: 'https://example.com/wan',
         folderId,
         tags: '测试，工具',
+        favorite: true,
         pinned: true,
       },
     });
@@ -177,6 +178,7 @@ test('NavHub API 端到端流程', async (t) => {
     assert.equal(created.data.bookmark.url, 'https://example.com/');
     assert.equal(created.data.bookmark.tags, '测试,工具');
     assert.equal(created.data.bookmark.wanUrl, 'https://example.com/wan');
+    assert.equal(created.data.bookmark.favorite, 1);
     assert.equal(created.data.bookmark.pinned, 1);
     bookmarkId = created.data.bookmark.id;
   });
@@ -184,12 +186,16 @@ test('NavHub API 端到端流程', async (t) => {
   await t.test('PATCH 修改书签', async () => {
     const response = await api(`/api/bookmarks/${bookmarkId}`, {
       method: 'PATCH',
-      body: { title: '示例站点（已改）', pinned: false, wanUrl: 'https://example.com/wan-2' },
+      body: { title: '示例站点（已改）', pinned: false, wanUrl: 'https://example.com/wan-2', favorite: true },
     });
     assert.equal(response.status, 200);
     assert.equal(response.data.bookmark.title, '示例站点（已改）');
     assert.equal(response.data.bookmark.wanUrl, 'https://example.com/wan-2');
+    assert.equal(response.data.bookmark.favorite, 1);
     assert.equal(response.data.bookmark.pinned, 0);
+
+    const state = await api('/api/state');
+    assert.equal(state.data.stats.favorites, 1);
   });
 
   await t.test('拒绝 javascript: 等非法协议', async () => {
@@ -260,6 +266,7 @@ test('NavHub API 端到端流程', async (t) => {
     assert.ok(Array.isArray(json.data.bookmarks));
     const exported = json.data.bookmarks.find((item) => item.title === '示例站点（已改）');
     assert.equal(exported.wanUrl, 'https://example.com/wan-2');
+    assert.equal(exported.favorite, 1);
   });
 
   await t.test('创建手动快照并列出', async () => {

@@ -4,7 +4,7 @@ import type { ResolvedMode } from '../net';
 import { urlFor } from '../net';
 import { classNames, formatRelative, hostOf, tagsOf } from '../util';
 import { SiteIcon } from './SiteIcon';
-import { IconFolderPlus, IconPencil, IconPin, IconPlus, IconSearch, IconTrash } from '../icons';
+import { IconFolderPlus, IconPencil, IconPin, IconPlus, IconSearch, IconStar, IconTrash } from '../icons';
 
 interface ManageProps {
   data: AppData;
@@ -15,10 +15,11 @@ interface ManageProps {
   onEditFolder: (folder: Folder) => void;
   onDeleteFolder: (folder: Folder) => void;
   onTogglePin: (bookmark: Bookmark) => void;
+  onToggleFavorite: (bookmark: Bookmark) => void;
   activeMode: ResolvedMode;
 }
 
-type Selection = 'all' | 'none' | number;
+type Selection = 'all' | 'none' | 'favorites' | number;
 
 export function Manage({
   data,
@@ -29,6 +30,7 @@ export function Manage({
   onEditFolder,
   onDeleteFolder,
   onTogglePin,
+  onToggleFavorite,
   activeMode,
 }: ManageProps) {
   const [selection, setSelection] = useState<Selection>('all');
@@ -64,11 +66,13 @@ export function Manage({
   }, [data.folders]);
 
   const unfiled = data.bookmarks.filter((bookmark) => bookmark.folderId == null).length;
+  const favoriteCount = data.bookmarks.filter((bookmark) => bookmark.favorite).length;
 
   const rows = useMemo(() => {
     const keyword = query.trim().toLowerCase();
     return data.bookmarks
       .filter((bookmark) => {
+        if (selection === 'favorites' && !bookmark.favorite) return false;
         if (selection === 'none' && bookmark.folderId != null) return false;
         if (typeof selection === 'number' && bookmark.folderId !== selection) return false;
         if (!keyword) return true;
@@ -81,7 +85,14 @@ export function Manage({
   }, [data.bookmarks, query, selection]);
 
   const currentFolder = typeof selection === 'number' ? folderMap.get(selection) ?? null : null;
-  const title = selection === 'all' ? '全部书签' : selection === 'none' ? '未分类' : currentFolder?.name ?? '书签';
+  const title =
+    selection === 'all'
+      ? '全部书签'
+      : selection === 'none'
+        ? '未分类'
+        : selection === 'favorites'
+          ? '收藏'
+          : currentFolder?.name ?? '书签';
   const addFolderId = typeof selection === 'number' ? selection : null;
 
   return (
@@ -117,6 +128,18 @@ export function Manage({
             >
               <span className="folder-name">全部书签</span>
               <span className="folder-count">{data.bookmarks.length}</span>
+            </button>
+
+            <button
+              type="button"
+              className={classNames('folder-row', selection === 'favorites' && 'is-active')}
+              onClick={() => setSelection('favorites')}
+            >
+              <span className="folder-name">
+                <IconStar size={13} filled className="folder-star" />
+                收藏
+              </span>
+              <span className="folder-count">{favoriteCount}</span>
             </button>
 
             {ordered.map(({ folder, depth }) => (
@@ -250,6 +273,15 @@ export function Manage({
                         </td>
                         <td>
                           <div className="row-actions">
+                            <button
+                              type="button"
+                              className={classNames('icon-btn', Boolean(bookmark.favorite) && 'is-starred')}
+                              title={bookmark.favorite ? '取消收藏' : '收藏'}
+                              aria-label={bookmark.favorite ? '取消收藏' : '收藏'}
+                              onClick={() => onToggleFavorite(bookmark)}
+                            >
+                              <IconStar size={15} filled={Boolean(bookmark.favorite)} />
+                            </button>
                             <button
                               type="button"
                               className={classNames('icon-btn', Boolean(bookmark.pinned) && 'is-accent')}

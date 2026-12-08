@@ -2651,3 +2651,29 @@ a {
     font-size: 13.5px;
   }
 }
+
+/* 星标收藏 */
+.icon-btn.is-starred {
+  color: #d99a2b;
+}
+
+.card-star {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: #d99a2b;
+}
+
+.folder-star {
+  margin-right: 6px;
+  color: #d99a2b;
+  vertical-align: -1px;
+}
+
+.chip-favorite svg {
+  color: #d99a2b;
+}
+
+.chip-favorite.is-active svg {
+  color: var(--bg);
+}

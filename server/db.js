@@ -91,6 +91,15 @@ function migrate(database) {
     }
     database.exec('PRAGMA user_version = 2');
   }
+
+  const afterTwo = database.prepare('PRAGMA user_version').get().user_version;
+  if (afterTwo < 3) {
+    const columns = database.prepare('PRAGMA table_info(bookmarks)').all();
+    if (!columns.some((column) => column.name === 'favorite')) {
+      database.exec('ALTER TABLE bookmarks ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0');
+    }
+    database.exec('PRAGMA user_version = 3');
+  }
 }
 
 export function getSetting(key, fallback = null) {

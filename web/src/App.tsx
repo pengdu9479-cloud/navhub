@@ -202,6 +202,18 @@ function AppInner() {
     [confirm, refresh, toast],
   );
 
+  const toggleFavorite = useCallback(
+    async (bookmark: Bookmark) => {
+      try {
+        await api.updateBookmark(bookmark.id, { favorite: !bookmark.favorite });
+        await refresh();
+      } catch (error) {
+        toast(error instanceof ApiError ? error.message : '操作失败', 'error');
+      }
+    },
+    [refresh, toast],
+  );
+
   const togglePin = useCallback(
     async (bookmark: Bookmark) => {
       try {
@@ -367,6 +379,7 @@ function AppInner() {
             onOpen={openBookmark}
             onEdit={(bookmark) => setBookmarkModal({ bookmark, folderId: bookmark.folderId })}
             onDelete={(bookmark) => void deleteBookmark(bookmark)}
+            onToggleFavorite={(bookmark) => void toggleFavorite(bookmark)}
             onAdd={(folderId) => setBookmarkModal({ bookmark: null, folderId })}
             onGoBackup={() => nav('backup')}
             netMode={netMode}
@@ -388,6 +401,7 @@ function AppInner() {
             onEditFolder={(folder) => setFolderModal({ folder, parentId: folder.parentId })}
             onDeleteFolder={(folder) => void deleteFolder(folder)}
             onTogglePin={(bookmark) => void togglePin(bookmark)}
+            onToggleFavorite={(bookmark) => void toggleFavorite(bookmark)}
             activeMode={activeMode}
           />
         ) : null}

@@ -17,7 +17,7 @@ router.use(requireAuth);
 
 const BOOKMARK_COLUMNS = `
   id, folder_id AS folderId, title, url, description, tags, icon, wan_url AS wanUrl,
-  pinned, sort, clicks, last_opened_at AS lastOpenedAt,
+  favorite, pinned, sort, clicks, last_opened_at AS lastOpenedAt,
   created_at AS createdAt, updated_at AS updatedAt
 `;
 
@@ -78,6 +78,7 @@ router.get('/state', (req, res) => {
       folders: folders.length,
       bookmarks: bookmarks.length,
       pinned: bookmarks.filter((bookmark) => bookmark.pinned).length,
+      favorites: bookmarks.filter((bookmark) => bookmark.favorite).length,
       clicks: bookmarks.reduce((sum, bookmark) => sum + (bookmark.clicks || 0), 0),
     },
   });
@@ -163,6 +164,7 @@ router.post('/bookmarks', (req, res) => {
   const tags = cleanTags(body.tags);
   const icon = cleanIcon(body.icon);
   const wanUrl = body.wanUrl ? normalizeUrl(body.wanUrl) : '';
+  const favorite = toBool(body.favorite) ? 1 : 0;
   const pinned = toBool(body.pinned) ? 1 : 0;
 
   const db = getDb();
@@ -171,10 +173,10 @@ router.post('/bookmarks', (req, res) => {
     .get(folderId);
   const info = db
     .prepare(
-      `INSERT INTO bookmarks(title, url, folder_id, description, tags, icon, wan_url, pinned, sort)
-       VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO bookmarks(title, url, folder_id, description, tags, icon, wan_url, favorite, pinned, sort)
+       VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(title, url, folderId, description, tags, icon, wanUrl, pinned, maxSort + 1);
+    .run(title, url, folderId, description, tags, icon, wanUrl, favorite, pinned, maxSort + 1);
 
   const bookmark = db.prepare(`SELECT ${BOOKMARK_COLUMNS} FROM bookmarks WHERE id = ?`).get(
     Number(info.lastInsertRowid),
@@ -207,14 +209,15 @@ router.patch('/bookmarks/:id', (req, res) => {
       ? normalizeUrl(body.wanUrl)
       : ''
     : existing.wanUrl;
+  const favorite = has('favorite') ? (toBool(body.favorite) ? 1 : 0) : existing.favorite;
   const pinned = has('pinned') ? (toBool(body.pinned) ? 1 : 0) : existing.pinned;
 
   db.prepare(
     `UPDATE bookmarks
         SET title = ?, url = ?, folder_id = ?, description = ?, tags = ?, icon = ?, wan_url = ?,
-            pinned = ?, updated_at = datetime('now')
+            favorite = ?, pinned = ?, updated_at = datetime('now')
       WHERE id = ?`,
-  ).run(title, url, folderId, description, tags, icon, wanUrl, pinned, id);
+  ).run(title, url, folderId, description, tags, icon, wanUrl, favorite, pinned, id);
 
   const bookmark = db.prepare(`SELECT ${BOOKMARK_COLUMNS} FROM bookmarks WHERE id = ?`).get(id);
   res.json({ bookmark });

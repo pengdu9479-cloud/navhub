@@ -211,6 +211,12 @@ export const IconSparkles = (props: IconProps) => (
   </Base>
 );
 
+export const IconStar = ({ filled = false, ...props }: IconProps & { filled?: boolean }) => (
+  <Base {...props} fill={filled ? 'currentColor' : 'none'}>
+    <path d="m12 3.6 2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.8l5.8-.9L12 3.6Z" />
+  </Base>
+);
+
 export const IconImage = (props: IconProps) => (
   <Base {...props}>
     <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />

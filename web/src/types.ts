@@ -15,6 +15,7 @@ export interface Bookmark {
   description: string;
   tags: string;
   icon: string;
+  favorite: number;
   pinned: number;
   sort: number;
   clicks: number;
@@ -39,6 +40,7 @@ export interface Stats {
   folders: number;
   bookmarks: number;
   pinned: number;
+  favorites: number;
   clicks: number;
 }
 
@@ -126,6 +128,7 @@ export interface BookmarkInput {
   folderId: number | null;
   description: string;
   tags: string;
+  favorite: boolean;
   pinned: boolean;
 }
 
