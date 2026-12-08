@@ -1,0 +1,31 @@
+services:
+  navhub:
+    build: .
+    image: navhub:latest
+    container_name: navhub
+    restart: unless-stopped
+    ports:
+      - "8686:8686"
+    volumes:
+      - ./data:/data
+    environment:
+      TZ: Asia/Shanghai
+      # 第一次启动时也可以用环境变量直接设置密码，省去初始化页面：
+      # ADMIN_PASSWORD: "请换成你自己的密码"
+      # SITE_TITLE: "我的导航"
+      # 通过 HTTPS 反向代理访问时打开，让登录 Cookie 只走安全连接：
+      # COOKIE_SECURE: "true"
+      # 如果书签里有局域网地址（192.168.x.x），需要允许图标代理访问内网：
+      # ICON_ALLOW_PRIVATE: "true"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8686/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

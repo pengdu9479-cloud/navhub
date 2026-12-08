@@ -1,0 +1,17 @@
+{
+  "name": "导航坞 NavHub",
+  "short_name": "导航坞",
+  "description": "常用网页导航与浏览器书签备份中心",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f5f0",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

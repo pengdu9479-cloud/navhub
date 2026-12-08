@@ -1,0 +1,186 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import { api, ApiError } from '../api';
+import type { Bookmark, BookmarkInput, Folder } from '../types';
+import { Modal } from './Modal';
+import { useToast } from './Toast';
+import { IconAlert } from '../icons';
+
+interface BookmarkModalProps {
+  bookmark: Bookmark | null;
+  folders: Folder[];
+  defaultFolderId: number | null;
+  onClose: () => void;
+  onSaved: () => Promise<void> | void;
+}
+
+function flattenFolders(folders: Folder[]): Array<{ folder: Folder; depth: number }> {
+  const children = new Map<number | null, Folder[]>();
+  for (const folder of folders) {
+    const key = folder.parentId ?? null;
+    children.set(key, [...(children.get(key) ?? []), folder]);
+  }
+  for (const list of children.values()) list.sort((a, b) => a.sort - b.sort || a.id - b.id);
+
+  const out: Array<{ folder: Folder; depth: number }> = [];
+  const walk = (parentId: number | null, depth: number) => {
+    for (const folder of children.get(parentId) ?? []) {
+      out.push({ folder, depth });
+      walk(folder.id, depth + 1);
+    }
+  };
+  walk(null, 0);
+  return out;
+}
+
+export function BookmarkModal({ bookmark, folders, defaultFolderId, onClose, onSaved }: BookmarkModalProps) {
+  const toast = useToast();
+  const [title, setTitle] = useState(bookmark?.title ?? '');
+  const [url, setUrl] = useState(bookmark?.url ?? '');
+  const [folderId, setFolderId] = useState<number | null>(bookmark?.folderId ?? defaultFolderId ?? null);
+  const [tags, setTags] = useState(bookmark?.tags ?? '');
+  const [description, setDescription] = useState(bookmark?.description ?? '');
+  const [pinned, setPinned] = useState(Boolean(bookmark?.pinned));
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const options = useMemo(() => flattenFolders(folders), [folders]);
+  const isEdit = Boolean(bookmark);
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    if (!url.trim()) {
+      setError('请填写网址');
+      return;
+    }
+
+    const input: BookmarkInput = {
+      title: title.trim(),
+      url: url.trim(),
+      folderId,
+      description: description.trim(),
+      tags: tags.trim(),
+      pinned,
+    };
+
+    setBusy(true);
+    try {
+      if (bookmark) {
+        await api.updateBookmark(bookmark.id, input);
+        toast('书签已更新', 'success');
+      } else {
+        await api.createBookmark(input);
+        toast('书签已添加', 'success');
+      }
+      await onSaved();
+      onClose();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : '保存失败，请稍后重试');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal
+      title={isEdit ? '编辑书签' : '添加书签'}
+      subtitle="网址会自动补全 https://，标题留空时使用域名。"
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>
+            取消
+          </button>
+          <button type="submit" form="bookmark-form" className="btn btn-primary" disabled={busy}>
+            {busy ? '保存中…' : isEdit ? '保存修改' : '添加书签'}
+          </button>
+        </>
+      }
+    >
+      <form id="bookmark-form" className="form-stack" onSubmit={handleSubmit}>
+        <label className="field">
+          <span>网址</span>
+          <input
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+            placeholder="https://github.com 或 github.com"
+            autoFocus={!isEdit}
+            spellCheck={false}
+            autoComplete="off"
+          />
+        </label>
+
+        <label className="field">
+          <span>标题</span>
+          <input
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="例如：GitHub"
+            maxLength={300}
+          />
+        </label>
+
+        <div className="field-row">
+          <label className="field">
+            <span>分组</span>
+            <select
+              value={folderId == null ? 'none' : String(folderId)}
+              onChange={(event) => setFolderId(event.target.value === 'none' ? null : Number(event.target.value))}
+            >
+              <option value="none">未分类</option>
+              {options.map(({ folder, depth }) => (
+                <option key={folder.id} value={folder.id}>
+                  {`${'　'.repeat(depth)}${folder.name}`}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="field">
+            <span>标签</span>
+            <input
+              value={tags}
+              onChange={(event) => setTags(event.target.value)}
+              placeholder="开发, 工具（逗号分隔）"
+              maxLength={200}
+            />
+          </label>
+        </div>
+
+        <label className="field">
+          <span>备注</span>
+          <textarea
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="可选，一句话说明这个网站"
+            rows={2}
+            maxLength={1000}
+          />
+        </label>
+
+        <label className="switch-row">
+          <span>
+            <strong>置顶显示</strong>
+            <small>置顶的书签优先出现在首页顶部</small>
+          </span>
+          <span className={`switch ${pinned ? 'is-on' : ''}`}>
+            <input
+              type="checkbox"
+              checked={pinned}
+              onChange={(event) => setPinned(event.target.checked)}
+              aria-label="置顶显示"
+            />
+            <span className="switch-knob" />
+          </span>
+        </label>
+
+        {error ? (
+          <p className="form-error">
+            <IconAlert size={15} />
+            {error}
+          </p>
+        ) : null}
+      </form>
+    </Modal>
+  );
+}
