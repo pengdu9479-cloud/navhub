@@ -2520,3 +2520,134 @@ a {
 :root[data-theme='light'][data-wallpaper-tone='dark'] .section-head span {
   color: rgba(255, 255, 255, 0.78);
 }
+
+/* 网页搜索栏 */
+.web-search-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 7px 8px 7px 16px;
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  backdrop-filter: blur(22px) saturate(1.15);
+  box-shadow: 0 12px 30px rgba(40, 34, 20, 0.07);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+:root[data-theme='dark'] .web-search-form {
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
+}
+
+.web-search-form:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.web-search-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.web-search-icon {
+  color: var(--faint);
+  flex: none;
+}
+
+.web-search-main input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 14.5px;
+}
+
+.web-search-main input::placeholder {
+  color: var(--faint);
+}
+
+.web-search-submit {
+  flex: none;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:root[data-theme='dark'] .web-search-submit {
+  color: #082420;
+}
+
+.web-search-submit:hover {
+  background: var(--accent-strong);
+}
+
+.engine-switch {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding: 3px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+}
+
+.engine-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.engine-btn:hover {
+  color: var(--text);
+}
+
+.engine-btn.is-active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.engine-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+@media (max-width: 700px) {
+  .web-search-form {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px 12px 10px;
+  }
+
+  .engine-switch {
+    align-self: flex-start;
+  }
+
+  .web-search-main input {
+    font-size: 13.5px;
+  }
+}

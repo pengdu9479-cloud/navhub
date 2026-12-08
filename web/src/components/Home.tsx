@@ -6,6 +6,7 @@ import { hostOf, tagsOf, classNames } from '../util';
 import { SiteIcon } from './SiteIcon';
 import { WeatherWidget } from './WeatherWidget';
 import { ClockWidget } from './ClockWidget';
+import { WebSearch } from './WebSearch';
 import {
   IconExternal,
   IconImage,
@@ -156,6 +157,8 @@ export function Home({
           </button>
         </div>
       </header>
+
+      <WebSearch />
 
       <div className="widgets">
         <WeatherWidget key={weatherVersion} onOpenSettings={onOpenSettings} />
