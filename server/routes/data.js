@@ -34,6 +34,7 @@ function cleanIcon(value) {
   if (!icon) return '';
   if (/^data:image\//i.test(icon) && icon.length <= 20000) return icon;
   if (/^https?:\/\//i.test(icon) && icon.length <= 2048) return icon;
+  if (/^\/icons\/[a-z0-9._-]+\.(png|svg|webp|jpe?g|ico)$/i.test(icon)) return icon;
   return '';
 }
 

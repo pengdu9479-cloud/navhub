@@ -134,8 +134,16 @@ test('NavHub API 端到端流程', async (t) => {
 
     const state = await api('/api/state');
     assert.equal(state.status, 200);
-    assert.equal(state.data.stats.bookmarks, 4);
+    assert.equal(state.data.stats.bookmarks, 6);
     assert.equal(state.data.stats.folders, 2);
+
+    const titles = state.data.bookmarks.map((item) => item.title);
+    assert.ok(titles.includes('抖音'));
+    assert.ok(titles.includes('小红书'));
+    const douyin = state.data.bookmarks.find((item) => item.title === '抖音');
+    const xiaohongshu = state.data.bookmarks.find((item) => item.title === '小红书');
+    assert.equal(douyin.icon, '/icons/douyin.png');
+    assert.equal(xiaohongshu.icon, '/icons/xiaohongshu.png');
   });
 
   await t.test('密码错误无法登录，正确密码可以登录', async () => {
