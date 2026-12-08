@@ -1,6 +1,6 @@
 import { getDb } from './db.js';
 
-const SEED_FOLDERS = ['常用网站', '收藏'];
+const SEED_FOLDERS = ['常用网站', '收藏夹'];
 
 /**
  * 首次初始化时写入两个分组和几条示例书签，方便直接上手。

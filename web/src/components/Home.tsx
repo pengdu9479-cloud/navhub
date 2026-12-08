@@ -135,7 +135,7 @@ export function Home({
       : data.folders.find((folder) => folder.id === folderId) ?? null;
   const sectionTitle = folderId === -1 ? '未分类' : activeFolder?.name ?? '全部书签';
 
-  const showPinnedSection = !searching && pinned.length > 0;
+  const showPinnedSection = !searching && !favoritesOnly && pinned.length > 0;
   const hasWanUrl = data.bookmarks.some((bookmark) => Boolean(bookmark.wanUrl));
   const favoriteCount = data.bookmarks.filter((bookmark) => bookmark.favorite).length;
 
