@@ -127,7 +127,6 @@ export function Home({
   }, [data.bookmarks, favoritesOnly, folderId, query]);
 
   const pinned = filtered.filter((bookmark) => bookmark.pinned);
-  const regular = filtered.filter((bookmark) => !bookmark.pinned);
   const searching = query.trim().length > 0;
   const activeFolder =
     folderId == null || folderId === -1
@@ -136,6 +135,7 @@ export function Home({
   const sectionTitle = folderId === -1 ? '未分类' : activeFolder?.name ?? '全部书签';
 
   const showPinnedSection = !searching && !favoritesOnly && pinned.length > 0;
+  const regular = showPinnedSection ? filtered.filter((bookmark) => !bookmark.pinned) : filtered;
   const hasWanUrl = data.bookmarks.some((bookmark) => Boolean(bookmark.wanUrl));
   const favoriteCount = data.bookmarks.filter((bookmark) => bookmark.favorite).length;
 
