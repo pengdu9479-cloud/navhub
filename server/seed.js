@@ -24,6 +24,7 @@ export function seedContent() {
     ['DeepSeek', 'https://chat.deepseek.com', 'AI 助手', 'AI,工具', '', 0],
     ['抖音', 'https://www.douyin.com', '短视频平台', '短视频,娱乐', '/icons/douyin.png', 0],
     ['小红书', 'https://www.xiaohongshu.com', '生活方式社区', '社区,生活', '/icons/xiaohongshu.png', 0],
+    ['百度', 'https://www.baidu.com', '中文搜索引擎', '搜索,工具', '/icons/baidu.png', 0],
   ];
   samples.forEach(([title, url, description, tags, icon, pinned], index) => {
     insertBookmark.run(title, url, ids[0], description, tags, icon, pinned, index);
