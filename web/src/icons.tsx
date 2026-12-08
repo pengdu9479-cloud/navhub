@@ -211,6 +211,14 @@ export const IconSparkles = (props: IconProps) => (
   </Base>
 );
 
+export const IconImage = (props: IconProps) => (
+  <Base {...props}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+    <circle cx="9" cy="10" r="1.6" />
+    <path d="m4 17 5-5 4 4 2.5-2.5L20 18" />
+  </Base>
+);
+
 export const IconMore = (props: IconProps) => (
   <Base {...props}>
     <circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none" />

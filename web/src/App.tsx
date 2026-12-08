@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from './api';
-import type { AppData, Bookmark, Folder, NetMode, Status, ThemeMode } from './types';
+import type {
+  AppData,
+  Bookmark,
+  Folder,
+  NetMode,
+  Status,
+  ThemeMode,
+  Wallpaper,
+  WeatherLocation,
+} from './types';
 import { resolveMode, urlFor } from './net';
 import { ConfirmProvider, useConfirm } from './components/Confirm';
 import { ToastProvider, useToast } from './components/Toast';
@@ -12,9 +21,12 @@ import { Backup } from './components/Backup';
 import { Settings } from './components/Settings';
 import { BookmarkModal } from './components/BookmarkModal';
 import { FolderModal } from './components/FolderModal';
+import { WallpaperLayer } from './components/WallpaperLayer';
+import { WallpaperModal } from './components/WallpaperModal';
 import { BrandMark, IconAlert, IconRefresh } from './icons';
 
 const THEME_KEY = 'navhub-theme';
+const DEFAULT_WALLPAPER: Wallpaper = { type: 'preset', value: 'sonoma' };
 
 function initialTheme(): ThemeMode {
   const stored = localStorage.getItem(THEME_KEY);
@@ -62,6 +74,8 @@ function AppInner() {
   );
   const [bookmarkModal, setBookmarkModal] = useState<BookmarkModalState | null>(null);
   const [folderModal, setFolderModal] = useState<FolderModalState | null>(null);
+  const [wallpaperOpen, setWallpaperOpen] = useState(false);
+  const [weatherVersion, setWeatherVersion] = useState(0);
 
   const resolvedTheme: 'light' | 'dark' =
     theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;
@@ -149,6 +163,7 @@ function AppInner() {
   }, []);
 
   const activeMode = resolveMode(netMode);
+  const activeWallpaper = data?.preferences?.wallpaper ?? DEFAULT_WALLPAPER;
 
   const openBookmark = useCallback((bookmark: Bookmark) => {
     window.open(urlFor(bookmark, activeMode), '_blank', 'noopener,noreferrer');
@@ -254,6 +269,29 @@ function AppInner() {
     setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
   }, [resolvedTheme]);
 
+  const applyWallpaper = useCallback(async (wallpaper: Wallpaper) => {
+    const preferences = await api.updatePreferences({ wallpaper });
+    setData((previous) => (previous ? { ...previous, preferences } : previous));
+  }, []);
+
+  const uploadWallpaper = useCallback(async (dataUrl: string) => {
+    const result = await api.uploadWallpaper(dataUrl);
+    setData((previous) =>
+      previous
+        ? { ...previous, preferences: { ...previous.preferences, wallpaper: result.wallpaper } }
+        : previous,
+    );
+  }, []);
+
+  const weatherLocationChanged = useCallback((location: WeatherLocation) => {
+    setData((previous) =>
+      previous
+        ? { ...previous, preferences: { ...previous.preferences, weatherLocation: location } }
+        : previous,
+    );
+    setWeatherVersion((value) => value + 1);
+  }, []);
+
   const titleSaved = useCallback((title: string) => {
     setData((previous) => (previous ? { ...previous, siteTitle: title } : previous));
     setStatus((previous) => (previous ? { ...previous, siteTitle: title } : previous));
@@ -268,41 +306,51 @@ function AppInner() {
 
   if (boot === 'loading') {
     return (
-      <div className="boot-screen">
-        <BrandMark size={52} />
-        <p>正在载入导航坞…</p>
-      </div>
+      <>
+        <WallpaperLayer wallpaper={activeWallpaper} />
+        <div className="boot-screen">
+          <BrandMark size={52} />
+          <p>正在载入导航坞…</p>
+        </div>
+      </>
     );
   }
 
   if (boot === 'error') {
     return (
-      <div className="boot-screen">
-        <span className="boot-error">
-          <IconAlert size={26} />
-        </span>
-        <h1>无法连接到服务</h1>
-        <p>服务可能还在启动，或者网络暂时不可用。</p>
-        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
-          <IconRefresh size={16} />
-          重新加载
-        </button>
-      </div>
+      <>
+        <WallpaperLayer wallpaper={activeWallpaper} />
+        <div className="boot-screen">
+          <span className="boot-error">
+            <IconAlert size={26} />
+          </span>
+          <h1>无法连接到服务</h1>
+          <p>服务可能还在启动，或者网络暂时不可用。</p>
+          <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+            <IconRefresh size={16} />
+            重新加载
+          </button>
+        </div>
+      </>
     );
   }
 
   if (!authed || !headerData) {
     return (
-      <Login
-        initialized={Boolean(status?.initialized)}
-        siteTitle={status?.siteTitle ?? '导航坞'}
-        onDone={handleAuthenticated}
-      />
+      <>
+        <WallpaperLayer wallpaper={activeWallpaper} />
+        <Login
+          initialized={Boolean(status?.initialized)}
+          siteTitle={status?.siteTitle ?? '导航坞'}
+          onDone={handleAuthenticated}
+        />
+      </>
     );
   }
 
   return (
     <>
+      <WallpaperLayer wallpaper={activeWallpaper} />
       <Layout
         view={view}
         onNavigate={nav}
@@ -324,6 +372,9 @@ function AppInner() {
             netMode={netMode}
             activeMode={activeMode}
             onNetModeChange={setNetMode}
+            onOpenWallpaper={() => setWallpaperOpen(true)}
+            onOpenSettings={() => nav('settings')}
+            weatherVersion={weatherVersion}
           />
         ) : null}
 
@@ -353,6 +404,8 @@ function AppInner() {
             onThemeChange={setTheme}
             onTitleSaved={titleSaved}
             onLogout={() => void logout()}
+            onOpenWallpaper={() => setWallpaperOpen(true)}
+            onWeatherLocationChanged={weatherLocationChanged}
           />
         ) : null}
       </Layout>
@@ -374,6 +427,15 @@ function AppInner() {
           defaultParentId={folderModal.parentId}
           onClose={() => setFolderModal(null)}
           onSaved={refresh}
+        />
+      ) : null}
+
+      {wallpaperOpen ? (
+        <WallpaperModal
+          current={headerData.preferences.wallpaper}
+          onClose={() => setWallpaperOpen(false)}
+          onApply={applyWallpaper}
+          onUpload={uploadWallpaper}
         />
       ) : null}
     </>

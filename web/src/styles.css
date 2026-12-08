@@ -2107,3 +2107,401 @@ a {
     flex: 1;
   }
 }
+
+/* =========================================================
+   壁纸 / 玻璃拟态 / 桌面小组件
+   ========================================================= */
+
+.wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: background-image 0.45s ease;
+}
+
+.wallpaper-layer.is-none {
+  background-image: none !important;
+}
+
+.wallpaper-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+:root[data-theme='light'] .wallpaper-shade {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 243, 0.04) 0%,
+    rgba(255, 250, 243, 0.22) 45%,
+    rgba(244, 240, 231, 0.44) 100%
+  );
+}
+
+:root[data-theme='dark'] .wallpaper-shade {
+  background: linear-gradient(
+    180deg,
+    rgba(9, 11, 15, 0.34) 0%,
+    rgba(9, 11, 15, 0.55) 55%,
+    rgba(9, 11, 15, 0.72) 100%
+  );
+}
+
+.app-shell,
+.auth-page,
+.boot-screen {
+  position: relative;
+  z-index: 1;
+}
+
+/* 磨砂玻璃表面 */
+.sidebar,
+.mobile-topbar,
+.tabbar,
+.panel,
+.bookmark-card,
+.search-box,
+.chip,
+.net-switch,
+.dropzone,
+.export-item,
+.theme-option,
+.mode-option,
+.auth-card,
+.widget,
+.field input,
+.field select,
+.field textarea {
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  backdrop-filter: blur(20px) saturate(1.15);
+}
+
+.sidebar,
+.mobile-topbar,
+.tabbar {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+
+.auth-card,
+.panel {
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
+.chip.is-active {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+/* 小组件 */
+.widgets {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.widget {
+  position: relative;
+  min-width: 0;
+  padding: 15px 18px;
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  border-radius: 20px;
+  box-shadow: 0 14px 34px rgba(40, 34, 20, 0.08);
+  overflow: hidden;
+}
+
+:root[data-theme='dark'] .widget {
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
+
+.weather-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.clock-widget {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.widget-eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.widget-refresh {
+  width: 24px;
+  height: 24px;
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.weather-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.weather-temp {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.weather-text {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather-range {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.weather-facts {
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.weather-days {
+  display: flex;
+  gap: 16px;
+  margin-top: 1px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.weather-day {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+}
+
+.weather-day-label {
+  color: var(--faint);
+}
+
+.weather-day-temp {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-day-temp em {
+  font-style: normal;
+  color: var(--faint);
+}
+
+.weather-skeleton {
+  height: 68px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--surface-2), var(--border), var(--surface-2));
+  background-size: 220% 100%;
+  animation: shimmer 1.5s ease infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+.weather-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.clock-time {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-greeting {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* 壁纸选择 */
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wallpaper-item {
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.wallpaper-item:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.wallpaper-item.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.wallpaper-item:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.wallpaper-thumb {
+  display: block;
+  height: 84px;
+  background-color: var(--surface-2);
+  background-size: cover;
+  background-position: center;
+}
+
+.wallpaper-none .wallpaper-thumb {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--surface-2),
+    var(--surface-2) 8px,
+    var(--border) 8px,
+    var(--border) 9px
+  );
+}
+
+.wallpaper-upload .wallpaper-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.wallpaper-upload small {
+  font-size: 10px;
+}
+
+.wallpaper-name {
+  display: block;
+  padding: 7px 9px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wallpaper-item.is-active .wallpaper-name {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.wallpaper-check {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+
+.wallpaper-hint {
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--faint);
+}
+
+@media (max-width: 860px) {
+  .widgets {
+    grid-template-columns: 1fr;
+  }
+
+  .widget {
+    padding: 14px 16px;
+  }
+
+  .wallpaper-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .clock-widget {
+    display: none;
+  }
+
+  .wallpaper-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .weather-temp {
+    font-size: 34px;
+  }
+
+  .weather-days {
+    gap: 12px;
+  }
+}

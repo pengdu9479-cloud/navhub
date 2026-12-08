@@ -7,6 +7,10 @@ import type {
   Profile,
   Snapshot,
   Status,
+  Preferences,
+  Wallpaper,
+  WeatherData,
+  WeatherLocation,
 } from './types';
 
 export class ApiError extends Error {
@@ -123,6 +127,26 @@ export const api = {
     request<{ ok: boolean }>('/api/change-password', {
       method: 'POST',
       body: JSON.stringify({ oldPassword, newPassword }),
+    }),
+
+  preferences: () => request<Preferences>('/api/preferences'),
+  updatePreferences: (patch: { wallpaper?: Wallpaper }) =>
+    request<Preferences>('/api/preferences', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+  uploadWallpaper: (dataUrl: string) =>
+    request<{ wallpaper: Wallpaper }>('/api/wallpaper', {
+      method: 'POST',
+      body: JSON.stringify({ dataUrl }),
+    }),
+  deleteWallpaper: () =>
+    request<{ wallpaper: Wallpaper }>('/api/wallpaper', { method: 'DELETE' }),
+  weather: () => request<WeatherData>('/api/weather'),
+  setWeatherCity: (city: string) =>
+    request<{ location: WeatherLocation; weather: WeatherData }>('/api/weather/location', {
+      method: 'POST',
+      body: JSON.stringify({ city }),
     }),
 };
 

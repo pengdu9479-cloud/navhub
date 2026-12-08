@@ -18,6 +18,7 @@ import authRoutes from './routes/auth.js';
 import dataRoutes from './routes/data.js';
 import backupRoutes from './routes/backup.js';
 import iconRoutes from './routes/icons.js';
+import prefRoutes from './routes/prefs.js';
 
 ensureDataDirs();
 initDb();
@@ -71,6 +72,7 @@ app.use('/api', authRoutes);
 app.use('/api', dataRoutes);
 app.use('/api', backupRoutes);
 app.use('/api', iconRoutes);
+app.use('/api', prefRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: '接口不存在' });

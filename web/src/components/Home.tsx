@@ -4,8 +4,11 @@ import type { ResolvedMode } from '../net';
 import { urlFor } from '../net';
 import { hostOf, tagsOf, classNames } from '../util';
 import { SiteIcon } from './SiteIcon';
+import { WeatherWidget } from './WeatherWidget';
+import { ClockWidget } from './ClockWidget';
 import {
   IconExternal,
+  IconImage,
   IconPencil,
   IconPin,
   IconPlus,
@@ -25,6 +28,9 @@ interface HomeProps {
   netMode: NetMode;
   activeMode: ResolvedMode;
   onNetModeChange: (mode: NetMode) => void;
+  onOpenWallpaper: () => void;
+  onOpenSettings: () => void;
+  weatherVersion: number;
 }
 
 function buildFolderOrder(folders: Folder[]): Array<{ folder: Folder; depth: number }> {
@@ -60,6 +66,9 @@ export function Home({
   netMode,
   activeMode,
   onNetModeChange,
+  onOpenWallpaper,
+  onOpenSettings,
+  weatherVersion,
 }: HomeProps) {
   const [query, setQuery] = useState('');
   const [folderId, setFolderId] = useState<number | null>(null);
@@ -132,15 +141,26 @@ export function Home({
             {data.stats.bookmarks} 个书签 · {data.stats.folders} 个分组 · 点击卡片即可在新标签页打开
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => onAdd(folderId != null && folderId > 0 ? folderId : null)}
-        >
-          <IconPlus size={17} />
-          添加书签
-        </button>
+        <div className="head-actions">
+          <button type="button" className="btn btn-ghost" onClick={onOpenWallpaper}>
+            <IconImage size={17} />
+            壁纸
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => onAdd(folderId != null && folderId > 0 ? folderId : null)}
+          >
+            <IconPlus size={17} />
+            添加书签
+          </button>
+        </div>
       </header>
+
+      <div className="widgets">
+        <WeatherWidget key={weatherVersion} onOpenSettings={onOpenSettings} />
+        <ClockWidget />
+      </div>
 
       <div className="toolbar">
         <div className="search-box">

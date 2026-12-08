@@ -289,6 +289,35 @@ test('NavHub API 端到端流程', async (t) => {
     assert.ok(afterRestore.data.bookmarks.some((item) => item.id === bookmarkId));
   });
 
+  await t.test('壁纸偏好与自定义壁纸上传', async () => {
+    const state = await api('/api/state');
+    assert.equal(state.data.preferences.wallpaper.type, 'preset');
+
+    const preset = await api('/api/preferences', {
+      method: 'PATCH',
+      body: { wallpaper: { type: 'preset', value: 'ocean' } },
+    });
+    assert.equal(preset.status, 200);
+    assert.equal(preset.data.wallpaper.value, 'ocean');
+
+    const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const uploaded = await api('/api/wallpaper', { method: 'POST', body: { dataUrl: png } });
+    assert.equal(uploaded.status, 201);
+    assert.match(uploaded.data.wallpaper.value, /^\/api\/wallpapers\/wp-/);
+
+    const image = await api(uploaded.data.wallpaper.value);
+    assert.equal(image.status, 200);
+    assert.match(image.headers.get('content-type'), /image\/png/);
+
+    const removed = await api('/api/wallpaper', { method: 'DELETE' });
+    assert.equal(removed.status, 200);
+    assert.equal(removed.data.wallpaper.type, 'preset');
+
+    const missing = await api(uploaded.data.wallpaper.value);
+    assert.equal(missing.status, 404);
+  });
+
   await t.test('跨站写请求被拒绝', async () => {
     const response = await api('/api/bookmarks', {
       method: 'POST',

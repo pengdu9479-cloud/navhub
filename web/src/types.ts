@@ -42,10 +42,58 @@ export interface Stats {
   clicks: number;
 }
 
+export interface Wallpaper {
+  type: 'preset' | 'custom' | 'none';
+  value: string;
+}
+
+export interface WeatherLocation {
+  name: string;
+  region?: string;
+  country?: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface WeatherCurrent {
+  time: string;
+  temperature: number;
+  apparent: number;
+  humidity: number;
+  wind: number;
+  code: number;
+  text: string;
+  isDay: boolean;
+}
+
+export interface WeatherDay {
+  date: string;
+  code: number;
+  text: string;
+  max: number;
+  min: number;
+  sunrise: string | null;
+  sunset: string | null;
+}
+
+export interface WeatherData {
+  location: WeatherLocation;
+  timezone: string;
+  current: WeatherCurrent;
+  daily: WeatherDay[];
+  updatedAt: string;
+}
+
+export interface Preferences {
+  wallpaper: Wallpaper;
+  weatherLocation: WeatherLocation | null;
+}
+
 export interface AppData {
   folders: Folder[];
   bookmarks: Bookmark[];
   siteTitle: string;
+  preferences: Preferences;
   stats: Stats;
 }
 

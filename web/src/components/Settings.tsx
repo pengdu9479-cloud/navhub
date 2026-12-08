@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { api, ApiError } from '../api';
-import type { AppData, ThemeMode } from '../types';
+import type { AppData, ThemeMode, WeatherLocation } from '../types';
 import { useToast } from './Toast';
 import {
   IconAlert,
   IconCheck,
   IconHardDrive,
+  IconImage,
   IconLogout,
   IconMoon,
   IconSettings,
@@ -20,6 +21,8 @@ interface SettingsProps {
   onThemeChange: (theme: ThemeMode) => void;
   onTitleSaved: (title: string) => void;
   onLogout: () => void;
+  onOpenWallpaper: () => void;
+  onWeatherLocationChanged: (location: WeatherLocation) => void;
 }
 
 const THEMES: Array<{ value: ThemeMode; label: string; hint: string; icon: typeof IconSun }> = [
@@ -35,11 +38,18 @@ export function Settings({
   onThemeChange,
   onTitleSaved,
   onLogout,
+  onOpenWallpaper,
+  onWeatherLocationChanged,
 }: SettingsProps) {
   const toast = useToast();
 
   const [title, setTitle] = useState(data.siteTitle);
   const [savingTitle, setSavingTitle] = useState(false);
+
+  const location = data.preferences.weatherLocation;
+  const [city, setCity] = useState(location?.name ?? '');
+  const [savingCity, setSavingCity] = useState(false);
+  const [cityError, setCityError] = useState('');
 
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -59,6 +69,24 @@ export function Settings({
       toast(caught instanceof ApiError ? caught.message : '保存失败', 'error');
     } finally {
       setSavingTitle(false);
+    }
+  }
+
+  async function saveCity(event: FormEvent) {
+    event.preventDefault();
+    const name = city.trim();
+    if (!name) return;
+    setSavingCity(true);
+    setCityError('');
+    try {
+      const result = await api.setWeatherCity(name);
+      onWeatherLocationChanged(result.location);
+      setCity(result.location.name);
+      toast(`天气城市已更新为 ${result.location.name}`, 'success');
+    } catch (caught) {
+      setCityError(caught instanceof ApiError ? caught.message : '城市保存失败');
+    } finally {
+      setSavingCity(false);
     }
   }
 
@@ -148,6 +176,44 @@ export function Settings({
             })}
           </div>
           <p className="field-hint">主题保存在当前浏览器中，不同设备可以各自设置。</p>
+          <div className="panel-actions">
+            <button type="button" className="btn btn-ghost" onClick={onOpenWallpaper}>
+              <IconImage size={16} />
+              更换桌面壁纸
+            </button>
+          </div>
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
+            <h2>天气</h2>
+          </div>
+          <p className="field-hint">
+            当前城市：
+            {location ? `${location.name}${location.region ? ` · ${location.region}` : ''}` : '未设置，首次打开天气会尝试按公网 IP 自动识别'}
+          </p>
+          <form className="form-stack" onSubmit={saveCity}>
+            <label className="field">
+              <span>城市名称</span>
+              <input
+                value={city}
+                onChange={(event) => setCity(event.target.value)}
+                placeholder="例如：苏州"
+                maxLength={40}
+              />
+            </label>
+            {cityError ? (
+              <p className="form-error">
+                <IconAlert size={15} />
+                {cityError}
+              </p>
+            ) : null}
+            <div className="panel-actions">
+              <button type="submit" className="btn btn-primary" disabled={savingCity || !city.trim()}>
+                {savingCity ? '保存中…' : '保存城市'}
+              </button>
+            </div>
+          </form>
         </section>
 
         <section className="panel">

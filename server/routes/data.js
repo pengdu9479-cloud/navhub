@@ -1,5 +1,6 @@
 import express from 'express';
 import { getDb, getSetting } from '../db.js';
+import { getPreferences } from '../weather.js';
 import { requireAuth } from '../auth.js';
 import {
   badRequest,
@@ -72,6 +73,7 @@ router.get('/state', (req, res) => {
     folders,
     bookmarks,
     siteTitle: getSetting('site_title', '导航坞'),
+    preferences: getPreferences(),
     stats: {
       folders: folders.length,
       bookmarks: bookmarks.length,
