@@ -142,6 +142,11 @@ export const api = {
     }),
   deleteWallpaper: () =>
     request<{ wallpaper: Wallpaper }>('/api/wallpaper', { method: 'DELETE' }),
+  pageTitle: (url: string) =>
+    request<{ title: string }>('/api/page-title', {
+      method: 'POST',
+      body: JSON.stringify({ url }),
+    }),
   weather: () => request<WeatherData>('/api/weather'),
   setWeatherCity: (city: string) =>
     request<{ location: WeatherLocation; weather: WeatherData }>('/api/weather/location', {

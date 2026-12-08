@@ -4,7 +4,8 @@ import path from 'node:path';
 import express from 'express';
 import { requireAuth } from '../auth.js';
 import { WALLPAPER_DIR } from '../config.js';
-import { HttpError } from '../util.js';
+import { HttpError, normalizeUrl } from '../util.js';
+import { fetchPageTitle } from '../pageTitle.js';
 import {
   defaultWallpaper,
   detectLocation,
@@ -57,6 +58,12 @@ router.patch('/preferences', (req, res) => {
     }
   }
   res.json(getPreferences());
+});
+
+router.post('/page-title', async (req, res) => {
+  const url = normalizeUrl(req.body?.url);
+  const title = await fetchPageTitle(url);
+  res.json({ title });
 });
 
 router.get('/weather', async (req, res) => {

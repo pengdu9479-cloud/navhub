@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError } from '../api';
 import type { Bookmark, BookmarkInput, Folder } from '../types';
 import { Modal } from './Modal';
@@ -44,6 +44,11 @@ export function BookmarkModal({
   const toast = useToast();
   const [title, setTitle] = useState(bookmark?.title ?? '');
   const [url, setUrl] = useState(bookmark?.url ?? '');
+  const [titleLoading, setTitleLoading] = useState(false);
+  const autoTitleRef = useRef(!bookmark);
+  const titleRef = useRef(title);
+  titleRef.current = title;
+  const lastFetchRef = useRef('');
   const [wanUrl, setWanUrl] = useState(bookmark?.wanUrl ?? '');
   const [folderId, setFolderId] = useState<number | null>(bookmark?.folderId ?? defaultFolderId ?? null);
   const [tags, setTags] = useState(bookmark?.tags ?? '');
@@ -56,6 +61,26 @@ export function BookmarkModal({
   const options = useMemo(() => flattenFolders(folders), [folders]);
   const isEdit = Boolean(bookmark);
 
+  async function fillTitle(raw: string) {
+    const target = raw.trim();
+    if (!target) return;
+    if (titleRef.current.trim() && !autoTitleRef.current) return;
+    if (lastFetchRef.current === target && titleRef.current.trim()) return;
+    lastFetchRef.current = target;
+    setTitleLoading(true);
+    try {
+      const result = await api.pageTitle(target);
+      if (result.title && (autoTitleRef.current || !titleRef.current.trim())) {
+        setTitle(result.title);
+        autoTitleRef.current = true;
+      }
+    } catch {
+      /* 抓不到就留空，用户可手填 */
+    } finally {
+      setTitleLoading(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError('');
@@ -64,8 +89,20 @@ export function BookmarkModal({
       return;
     }
 
+    setBusy(true);
+    let finalTitle = title.trim();
+    if (!finalTitle) {
+      try {
+        const result = await api.pageTitle(url.trim());
+        finalTitle = result.title;
+        setTitle(result.title);
+      } catch {
+        /* 忽略，交给服务端用域名兜底 */
+      }
+    }
+
     const input: BookmarkInput = {
-      title: title.trim(),
+      title: finalTitle,
       url: url.trim(),
       wanUrl: wanUrl.trim(),
       folderId,
@@ -75,7 +112,6 @@ export function BookmarkModal({
       pinned,
     };
 
-    setBusy(true);
     try {
       if (bookmark) {
         await api.updateBookmark(bookmark.id, input);
@@ -96,7 +132,7 @@ export function BookmarkModal({
   return (
     <Modal
       title={isEdit ? '编辑书签' : '添加书签'}
-      subtitle="网址会自动补全 https://，标题留空时使用域名。"
+      subtitle="粘贴网址后会自动读取网页标题，也可以手动修改。"
       onClose={onClose}
       footer={
         <>
@@ -119,6 +155,13 @@ export function BookmarkModal({
             autoFocus={!isEdit}
             spellCheck={false}
             autoComplete="off"
+            onPaste={(event) => {
+              const pasted = event.clipboardData.getData('text');
+              if (pasted.trim()) {
+                window.setTimeout(() => void fillTitle(pasted), 0);
+              }
+            }}
+            onBlur={(event) => void fillTitle(event.target.value)}
           />
         </label>
 
@@ -135,11 +178,17 @@ export function BookmarkModal({
         </label>
 
         <label className="field">
-          <span>标题</span>
+          <span>
+            标题
+            {titleLoading ? <em className="field-inline-hint">正在获取网页标题…</em> : null}
+          </span>
           <input
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="例如：GitHub"
+            onChange={(event) => {
+              autoTitleRef.current = false;
+              setTitle(event.target.value);
+            }}
+            placeholder={titleLoading ? '正在获取网页标题…' : '例如：GitHub（留空时使用域名）'}
             maxLength={300}
           />
         </label>

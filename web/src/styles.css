@@ -2844,3 +2844,11 @@ a {
     padding: 14px;
   }
 }
+
+.field-inline-hint {
+  margin-left: 8px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--accent-text);
+}
