@@ -16,11 +16,11 @@
   --bg: #f3f0e7;
   --bg-glow: rgba(15, 118, 110, 0.07);
   --surface: #fffdf8;
-  --surface-2: #f7f4ec;
+  --surface-2: #f6f2e9;
   --text: #211f1b;
-  --muted: #757064;
-  --faint: #a09a8d;
-  --border: #e4ded0;
+  --muted: #6b6559;
+  --faint: #948d7e;
+  --border: #e3ddce;
   --border-strong: #d3ccbb;
   --accent: #0f766e;
   --accent-strong: #0b5d56;
@@ -40,10 +40,10 @@
   --bg: #15171a;
   --bg-glow: rgba(45, 212, 191, 0.08);
   --surface: #1e2125;
-  --surface-2: #25292e;
+  --surface-2: #262a30;
   --text: #eae7df;
-  --muted: #a19d93;
-  --faint: #7c786f;
+  --muted: #a8a297;
+  --faint: #827c71;
   --border: #2f343a;
   --border-strong: #434a52;
   --accent: #2dd4bf;
@@ -2124,6 +2124,17 @@ a {
   transition: background-image 0.45s ease;
 }
 
+.wallpaper-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.05;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
 .wallpaper-layer.is-none {
   background-image: none !important;
 }
@@ -2136,21 +2147,25 @@ a {
 }
 
 :root[data-theme='light'] .wallpaper-shade {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 250, 243, 0.04) 0%,
-    rgba(255, 250, 243, 0.22) 45%,
-    rgba(244, 240, 231, 0.44) 100%
-  );
+  background:
+    radial-gradient(120% 90% at 50% 42%, rgba(255, 255, 255, 0) 52%, rgba(62, 52, 36, 0.1) 100%),
+    linear-gradient(
+      180deg,
+      rgba(255, 250, 243, 0.03) 0%,
+      rgba(255, 250, 243, 0.18) 45%,
+      rgba(244, 240, 231, 0.4) 100%
+    );
 }
 
 :root[data-theme='dark'] .wallpaper-shade {
-  background: linear-gradient(
-    180deg,
-    rgba(9, 11, 15, 0.34) 0%,
-    rgba(9, 11, 15, 0.55) 55%,
-    rgba(9, 11, 15, 0.72) 100%
-  );
+  background:
+    radial-gradient(120% 90% at 50% 42%, rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, 0.38) 100%),
+    linear-gradient(
+      180deg,
+      rgba(9, 11, 15, 0.3) 0%,
+      rgba(9, 11, 15, 0.58) 55%,
+      rgba(9, 11, 15, 0.7) 100%
+    );
 }
 
 .app-shell,
@@ -2178,20 +2193,21 @@ a {
 .field input,
 .field select,
 .field textarea {
-  background: color-mix(in srgb, var(--surface) 76%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(1.15);
-  backdrop-filter: blur(20px) saturate(1.15);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  backdrop-filter: blur(22px) saturate(1.15);
 }
 
 .sidebar,
 .mobile-topbar,
 .tabbar {
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
 }
 
 .auth-card,
 .panel {
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .chip.is-active {
@@ -2530,7 +2546,7 @@ a {
   padding: 7px 8px 7px 16px;
   border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
   -webkit-backdrop-filter: blur(22px) saturate(1.15);
   backdrop-filter: blur(22px) saturate(1.15);
   box-shadow: 0 12px 30px rgba(40, 34, 20, 0.07);
@@ -2705,7 +2721,7 @@ a {
   padding: 15px 16px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(1.15);
   backdrop-filter: blur(20px) saturate(1.15);
   cursor: pointer;
