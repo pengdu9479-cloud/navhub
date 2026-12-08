@@ -126,7 +126,8 @@ echo "你的GitHubPersonalAccessToken" | docker login ghcr.io -u 你的GitHub用
 ```text
 data/
 ├── navhub.db
-└── snapshots/
+├── snapshots/
+└── wallpapers/        # 自定义壁纸图片
 ```
 
 建议：
@@ -190,6 +191,12 @@ docker logs --tail 100 navhub
 ```bash
 chmod -R 755 /vol1/1000/docker/navhub/data
 ```
+
+### 天气不显示 / 城市不对
+
+- 天气组件需要 NAS 能访问 `api.open-meteo.com`、`geocoding-api.open-meteo.com` 和 `ipwho.is`；
+- 内网无法访问外网时，天气会显示「重试」，不影响书签和壁纸；
+- 城市不对的话，到「设置 → 天气」里手动填城市名（如「苏州」）保存即可。
 
 ### 图标不显示
 
