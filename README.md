@@ -161,8 +161,8 @@ docker compose logs -f navhub
 
 | 书签 | 内网地址 | 外网地址 |
 | --- | --- | --- |
-| 飞牛音乐 | `http://192.168.3.4:5666/music/` | `https://nas.example.com:5667/music/` |
-| EasyNVR | `http://192.168.3.4:10000/cloud/` | `http://ys.example.com:10000/cloud/` |
+| 飞牛音乐 | `http://192.168.1.10:5666/music/` | `https://nas.example.com:5667/music/` |
+| EasyNVR | `http://192.168.1.10:10000/cloud/` | `http://ys.example.com:10000/cloud/` |
 
 ### 自动填写网页标题
 
