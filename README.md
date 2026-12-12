@@ -70,6 +70,10 @@ NavHub 用一个 Docker 容器把「导航首页 + 书签管理 + 导入导出 +
 | --- | --- |
 | ![书签管理](docs/screenshots/manage.png) | ![备份](docs/screenshots/backup.png) |
 
+| 网页收藏 | 登录页 |
+| --- | --- |
+| ![网页收藏](docs/screenshots/favorites.png) | ![登录页](docs/screenshots/login.png) |
+
 | 深色模式 | 手机端 |
 | --- | --- |
 | ![深色模式](docs/screenshots/home-dark.png) | ![手机端](docs/screenshots/home-mobile.png) |
