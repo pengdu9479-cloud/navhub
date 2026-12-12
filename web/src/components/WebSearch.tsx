@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { IconSearch } from '../icons';
 
 const ENGINES = [
-  { id: 'google', label: 'Google', color: '#4285f4', url: 'https://www.google.com/search?q=' },
-  { id: 'baidu', label: '百度', color: '#2932e1', url: 'https://www.baidu.com/s?wd=' },
-  { id: 'bing', label: 'Bing', color: '#00a4ef', url: 'https://www.bing.com/search?q=' },
+  { id: 'google', label: 'Google', url: 'https://www.google.com/search?q=' },
+  { id: 'baidu', label: '百度', url: 'https://www.baidu.com/s?wd=' },
+  { id: 'bing', label: 'Bing', url: 'https://www.bing.com/search?q=' },
 ] as const;
 
 type EngineId = (typeof ENGINES)[number]['id'];
@@ -65,7 +65,6 @@ export function WebSearch() {
             aria-pressed={engineId === item.id}
             title={`用 ${item.label} 搜索`}
           >
-            <span className="engine-dot" style={{ background: item.color }} />
             {item.label}
           </button>
         ))}

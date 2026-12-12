@@ -238,8 +238,8 @@ export function BrandMark({ size = 34 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="brand-mark">
       <defs>
         <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#14b8a6" />
-          <stop offset="1" stopColor="#0f766e" />
+          <stop offset="0" stopColor="#3a352c" />
+          <stop offset="1" stopColor="#17140f" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="17" fill="url(#brand-gradient)" />
@@ -248,7 +248,7 @@ export function BrandMark({ size = 34 }: { size?: number }) {
         fill="#fffdf8"
         opacity=".95"
       />
-      <circle cx="32" cy="34" r="4.4" fill="#0f766e" />
+      <circle cx="32" cy="34" r="4.4" fill="#3a352c" />
     </svg>
   );
 }

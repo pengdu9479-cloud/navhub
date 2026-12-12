@@ -27,43 +27,43 @@ export function WeatherIcon({ code, size = 44, isDay = true }: WeatherIconProps)
       {kind === 'clear' ? (
         isDay ? (
           <>
-            <circle cx="32" cy="32" r="11" fill="#f6b73c" />
-            <g stroke="#f6b73c" strokeWidth="3" strokeLinecap="round">
+            <circle cx="32" cy="32" r="11" fill="#d7a445" />
+            <g stroke="#d7a445" strokeWidth="3" strokeLinecap="round">
               <path d="M32 10v5M32 49v5M10 32h5M49 32h5M16.5 16.5l3.5 3.5M44 44l3.5 3.5M47.5 16.5 44 20M20 44l-3.5 3.5" />
             </g>
           </>
         ) : (
-          <path d="M42 20a17 17 0 1 0 3 25 15 15 0 0 1-3-25Z" fill="#d7def0" />
+          <path d="M42 20a17 17 0 1 0 3 25 15 15 0 0 1-3-25Z" fill="#cfc9bc" />
         )
       ) : null}
 
       {(kind === 'partly' || kind === 'cloudy' || kind === 'fog' || kind === 'drizzle' || kind === 'rain' || kind === 'snow' || kind === 'thunder') && (
         <>
-          {kind === 'partly' ? <circle cx="22" cy="22" r="9" fill="#f6b73c" /> : null}
-          <path d={CLOUD} fill={kind === 'cloudy' || kind === 'fog' ? '#c9d2dd' : '#dde5ee'} />
+          {kind === 'partly' ? <circle cx="22" cy="22" r="9" fill="#d7a445" /> : null}
+          <path d={CLOUD} fill={kind === 'cloudy' || kind === 'fog' ? '#b9b3a7' : '#d6d0c5'} />
         </>
       )}
 
       {kind === 'fog' ? (
-        <g stroke="#aeb8c4" strokeWidth="2.6" strokeLinecap="round">
+        <g stroke="#a39d92" strokeWidth="2.6" strokeLinecap="round">
           <path d="M16 49h32M20 54h24" />
         </g>
       ) : null}
 
       {kind === 'drizzle' ? (
-        <g stroke="#5aa9e6" strokeWidth="2.8" strokeLinecap="round">
+        <g stroke="#7d9aae" strokeWidth="2.8" strokeLinecap="round">
           <path d="M24 49v4M32 51v4M40 49v4" />
         </g>
       ) : null}
 
       {kind === 'rain' ? (
-        <g stroke="#4a9fe0" strokeWidth="3" strokeLinecap="round">
+        <g stroke="#7d9aae" strokeWidth="3" strokeLinecap="round">
           <path d="M23 49l-2 7M32 49l-2 7M41 49l-2 7" />
         </g>
       ) : null}
 
       {kind === 'snow' ? (
-        <g fill="#9ad1f5">
+        <g fill="#a9bfcc">
           <circle cx="24" cy="52" r="2.4" />
           <circle cx="33" cy="55" r="2.4" />
           <circle cx="41" cy="51" r="2.4" />
@@ -71,7 +71,7 @@ export function WeatherIcon({ code, size = 44, isDay = true }: WeatherIconProps)
       ) : null}
 
       {kind === 'thunder' ? (
-        <path d="m33 44-7 12h6l-2 8 10-13h-6l3-7Z" fill="#f2c94c" />
+        <path d="m33 44-7 12h6l-2 8 10-13h-6l3-7Z" fill="#d7a445" />
       ) : null}
     </svg>
   );

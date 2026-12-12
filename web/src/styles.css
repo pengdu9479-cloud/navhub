@@ -11,48 +11,50 @@
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Noto Sans SC', sans-serif;
-  --font-display: 'Iowan Old Style', 'Songti SC', 'Noto Serif SC', 'STSong', Georgia, serif;
+  --font-display: var(--font-sans);
 
-  --bg: #f3f0e7;
-  --bg-glow: rgba(15, 118, 110, 0.07);
-  --surface: #fffdf8;
-  --surface-2: #f6f2e9;
-  --text: #211f1b;
-  --muted: #6b6559;
-  --faint: #948d7e;
-  --border: #e3ddce;
-  --border-strong: #d3ccbb;
-  --accent: #0f766e;
-  --accent-strong: #0b5d56;
-  --accent-soft: #e3f2ee;
-  --accent-text: #0b5d56;
-  --danger: #b3402b;
-  --danger-soft: #fbe9e4;
-  --danger-text: #9c3623;
-  --shadow-sm: 0 1px 2px rgba(48, 42, 26, 0.06);
-  --shadow-md: 0 14px 34px rgba(48, 42, 26, 0.1);
+  --bg: #f3efe6;
+  --bg-glow: rgba(80, 68, 48, 0.05);
+  --surface: #fffdf9;
+  --surface-2: #f4efe5;
+  --text: #1e1c17;
+  --muted: #5f5a50;
+  --faint: #8c8578;
+  --border: #e5dfd2;
+  --border-strong: #d2cbbd;
+  --accent: #26231d;
+  --accent-strong: #0e0d0a;
+  --accent-soft: #ece5d6;
+  --accent-text: #3d372c;
+  --on-accent: #fffdf8;
+  --danger: #a84a34;
+  --danger-soft: #f7e8e2;
+  --danger-text: #8f3825;
+  --shadow-sm: 0 1px 2px rgba(40, 34, 22, 0.05);
+  --shadow-md: 0 16px 36px rgba(40, 34, 22, 0.1);
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 18px;
 }
 
 :root[data-theme='dark'] {
-  --bg: #15171a;
-  --bg-glow: rgba(45, 212, 191, 0.08);
-  --surface: #1e2125;
-  --surface-2: #262a30;
-  --text: #eae7df;
-  --muted: #a8a297;
-  --faint: #827c71;
-  --border: #2f343a;
-  --border-strong: #434a52;
-  --accent: #2dd4bf;
-  --accent-strong: #5eead4;
-  --accent-soft: rgba(45, 212, 191, 0.13);
-  --accent-text: #7ff2df;
-  --danger: #f08a72;
-  --danger-soft: rgba(240, 138, 114, 0.14);
-  --danger-text: #ffb3a0;
+  --bg: #141518;
+  --bg-glow: rgba(220, 210, 190, 0.05);
+  --surface: #1c1f23;
+  --surface-2: #24272c;
+  --text: #ece8df;
+  --muted: #aaa499;
+  --faint: #807a70;
+  --border: #2f3339;
+  --border-strong: #43484f;
+  --accent: #ece8df;
+  --accent-strong: #fffdf7;
+  --accent-soft: rgba(236, 232, 223, 0.12);
+  --accent-text: #f1ede4;
+  --on-accent: #17150f;
+  --danger: #e08b75;
+  --danger-soft: rgba(224, 139, 117, 0.14);
+  --danger-text: #ffb6a1;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 18px 40px rgba(0, 0, 0, 0.45);
 }
@@ -139,6 +141,10 @@ a {
   box-shadow: var(--shadow-sm);
 }
 
+:root[data-theme='dark'] .brand-mark {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;
@@ -149,7 +155,7 @@ a {
 .brand-text strong {
   font-family: var(--font-display);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -276,9 +282,9 @@ a {
 
 .page-head h1 {
   font-family: var(--font-display);
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
@@ -326,11 +332,7 @@ a {
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
-}
-
-:root[data-theme='dark'] .btn-primary {
-  color: #082420;
+  color: var(--on-accent);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -565,8 +567,7 @@ a {
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
@@ -1312,13 +1313,8 @@ a {
 }
 
 .badge-auto {
-  background: #eef2f8;
-  color: #4b6382;
-}
-
-:root[data-theme='dark'] .badge-auto {
-  background: rgba(120, 160, 210, 0.14);
-  color: #a9c4e4;
+  background: var(--surface-2);
+  color: var(--muted);
 }
 
 .badge-restore {
@@ -1466,6 +1462,10 @@ a {
   pointer-events: none;
 }
 
+:root[data-theme='dark'] .switch-knob {
+  background: #17150f;
+}
+
 .switch.is-on {
   background: var(--accent);
 }
@@ -1572,8 +1572,7 @@ a {
   padding: 32px 20px;
   background:
     radial-gradient(720px 480px at 12% 8%, var(--bg-glow), transparent 68%),
-    radial-gradient(620px 420px at 92% 92%, var(--accent-soft), transparent 70%),
-    var(--bg);
+    radial-gradient(620px 420px at 92% 92%, var(--accent-soft), transparent 70%);
 }
 
 .auth-card {
@@ -1612,6 +1611,7 @@ a {
 .auth-card h1 {
   font-family: var(--font-display);
   font-size: 26px;
+  font-weight: 600;
   line-height: 1.2;
   margin-bottom: 8px;
 }
@@ -2290,9 +2290,9 @@ a {
 .weather-temp {
   font-family: var(--font-display);
   font-size: 38px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .weather-text {
@@ -2377,9 +2377,9 @@ a {
 .clock-time {
   font-family: var(--font-display);
   font-size: 42px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2479,7 +2479,7 @@ a {
   padding: 3px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .wallpaper-hint {
@@ -2596,14 +2596,10 @@ a {
   border: none;
   border-radius: 10px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-}
-
-:root[data-theme='dark'] .web-search-submit {
-  color: #082420;
 }
 
 .web-search-submit:hover {
@@ -2644,13 +2640,6 @@ a {
   box-shadow: var(--shadow-sm);
 }
 
-.engine-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: none;
-}
-
 @media (max-width: 700px) {
   .web-search-form {
     flex-direction: column;
@@ -2670,24 +2659,24 @@ a {
 
 /* 星标收藏 */
 .icon-btn.is-starred {
-  color: #d99a2b;
+  color: #b8862f;
 }
 
 .card-star {
   display: inline-grid;
   place-items: center;
   flex: none;
-  color: #d99a2b;
+  color: #b8862f;
 }
 
 .folder-star {
   margin-right: 6px;
-  color: #d99a2b;
+  color: #b8862f;
   vertical-align: -1px;
 }
 
 .chip-favorite svg {
-  color: #d99a2b;
+  color: #b8862f;
 }
 
 .chip-favorite.is-active svg {
